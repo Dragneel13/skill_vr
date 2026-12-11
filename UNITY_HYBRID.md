@@ -24,3 +24,9 @@ $adb = 'C:\Program Files\Unity\Hub\Editor\6000.4.10f1\Editor\Data\PlaybackEngine
 ```
 
 Open http://127.0.0.1:8080 on the PC. Create a room in the browser, then join with the headset keypad. Run the acceptance steps above. After both role directions are tested, use `adb reverse --remove tcp:8080` to remove the USB mapping.
+
+## Science Laboratory environment
+
+After the pinned Editor can open the project, run **SKILLSHARE VR → Create Science Laboratory**. This saves ScienceLaboratory.unity and the original project-authored equipment meshes and material assets under Assets/SkillsShare/ScienceLaboratory. Use the room console's **Science** and **Anatomy** buttons to switch scenes from the lobby. **Teach** creates a room of the current classroom type. In Science, enter a Science room ID and press **Join VR**. Browser room entry uses the same ID and HybridServer.
+
+The six station buttons reveal equipment instructions. They do not run simulations or publish experiment state. The separate **Build Science Quest Development APK** menu produces a development player with both scenes under package com.skillsharevr.sciencelab. The anatomy package is separate. The capture entry point is SkillShareVR.Editor.ScienceLaboratoryProject.Capture and requires SKILLSHARE_SCIENCE_SCREENSHOTS to name a writable output folder.

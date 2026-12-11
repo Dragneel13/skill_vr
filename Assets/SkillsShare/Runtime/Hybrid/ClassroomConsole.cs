@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.XR;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.SceneManagement;
 
 namespace SkillShareVR
 {
@@ -49,9 +50,19 @@ namespace SkillShareVR
             Key(lobby.transform, 1, 4, "Join VR", () => session.Enter(false, code));
             Key(lobby.transform, 2, 4, "Observe", () => session.Enter(false, code, "observer"));
             Key(lobby.transform, 3, 4, "Teach", () => session.Enter(true, code));
+            Key(lobby.transform, 1, 5, session.IsScienceLaboratory ? "Anatomy" : "Science", SwitchClassroom);
 
             controls = new GameObject("Classroom controls");
             controls.transform.SetParent(transform, false);
+            if (session.IsScienceLaboratory)
+            {
+                Key(controls.transform, 1, 0, "Leave / end", session.Leave);
+                moderation = new GameObject("Teacher controls");
+                moderation.transform.SetParent(controls.transform, false);
+                Key(moderation.transform, 2, 0, "Student edits", () =>
+                    session.SetPermission("students", session.Permissions?.students != true));
+                return;
+            }
             Key(controls.transform, 0, 0, "Outline", () => ToggleAnatomy("shell", state => state.shell));
             Key(controls.transform, 1, 0, "Muscles", () => ToggleAnatomy("muscles", state => state.muscles));
             Key(controls.transform, 2, 0, "Skeleton", () => ToggleAnatomy("bones", state => state.bones));
@@ -78,6 +89,13 @@ namespace SkillShareVR
                 var item = Target();
                 if (item != null) session.Remove(item.id);
             });
+        }
+
+        private void SwitchClassroom()
+        {
+            if (session.Busy) return;
+            string scene = session.IsScienceLaboratory ? "AnatomyClassroom" : "ScienceLaboratory";
+            if (Application.CanStreamedLevelBeLoaded(scene)) SceneManager.LoadScene(scene);
         }
 
         private Participant Target()
@@ -172,6 +190,8 @@ namespace SkillShareVR
                 if (GUILayout.Button("Create as Unity teacher")) session.Enter(true, code);
                 if (GUILayout.Button("Join as VR student")) session.Enter(false, code);
                 if (GUILayout.Button("Join as observer")) session.Enter(false, code, "observer");
+                if (GUILayout.Button(session.IsScienceLaboratory ? "Open Anatomy Classroom" : "Open Science Laboratory"))
+                    SwitchClassroom();
                 GUI.enabled = true;
             }
             else

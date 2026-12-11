@@ -49,3 +49,9 @@ The original development APK installed and launched on the connected Quest 2. Th
 ## Second classroom milestone 1
 
 Added browser classroom cards and authoritative room type routing on the separate science-classroom branch. The same server provides role, permission and reconnect behavior. Science currently opens a room lobby. The Unity scene, models and experiments are pending.
+
+## Science Laboratory milestone 2 source checkpoint
+
+ScienceLaboratoryProject generates a separate scene from the existing XR and URP configuration. It keeps the Anatomy scene asset intact and registers both scenes for the laboratory build. Original authored equipment meshes cover the Physics, Chemistry and Biology benches. Six XR inspection stations explain apparatus locally. The Science room uses the existing ClassroomSession, room IDs, server and teacher permissions. Science snapshots currently carry membership and permissions without experiment state.
+
+The laboratory generator and runtime source passed the pinned Unity Roslyn API reference compile. Unity Editor 6000.4.10f1 reported no valid Editor entitlement during both batch and interactive attempts. Scene generation, capture, APK output and physical headset validation remain blocked.

@@ -12,6 +12,7 @@ namespace SkillShareVR
         [SerializeField] private AnatomyDisplay display;
         [SerializeField] private Transform atlas;
         [SerializeField] private GameObject shell, muscles, skeleton;
+        [SerializeField] private bool scienceLaboratory;
 
         private readonly Dictionary<string, AnatomyPart> parts = new Dictionary<string, AnatomyPart>();
         private RoomConnection connection;
@@ -31,6 +32,7 @@ namespace SkillShareVR
         public Participant[] Participants { get; private set; } = Array.Empty<Participant>();
         public bool Connected => connection?.IsOpen == true && !string.IsNullOrEmpty(token) && revision >= 0;
         public bool Busy => connection != null || retryAt > 0;
+        public bool IsScienceLaboratory => scienceLaboratory;
         public bool CanEdit => Connected && Permissions?.CanEdit(Role, memberId) == true;
 
         public void Configure(AnatomyDisplay anatomyDisplay, Transform model, GameObject bodyOutline,
@@ -45,11 +47,14 @@ namespace SkillShareVR
 
         private void Start()
         {
+            if (scienceLaboratory) return;
             atlasBase = atlas.localRotation;
             foreach (var part in atlas.GetComponentsInChildren<AnatomyPart>(true))
                 parts.Add(part.PartId, part);
             display.SelectionRequested = part => SendAnatomy("selected", part.PartId);
         }
+
+        public void ConfigureScience() => scienceLaboratory = true;
 
         public void Enter(bool teacher, string roomCode, string role = "vr-student")
         {
@@ -71,7 +76,10 @@ namespace SkillShareVR
 
             Begin(new RoomCommand {
                 type = teacher ? "create" : "join", name = name, role = teacher ? null : role,
-                room = teacher ? null : code, device = "vr"
+                room = teacher ? null : code, device = "vr",
+                classroom = teacher && scienceLaboratory ? "science" : null,
+                expectedClassroom = !teacher && scienceLaboratory ? "science" : null,
+                classroomProtocol = scienceLaboratory ? 1 : 0
             });
         }
 
@@ -138,12 +146,13 @@ namespace SkillShareVR
                         Status = "Connected";
                         break;
                     case "snapshot":
-                        if (message.revision >= revision && message.state != null && message.permissions != null)
+                        if (message.revision >= revision && message.permissions != null &&
+                            (scienceLaboratory || message.state != null))
                         {
                             revision = message.revision;
                             Participants = message.participants ?? Array.Empty<Participant>();
                             Permissions = message.permissions;
-                            Apply(message.state);
+                            if (!scienceLaboratory) Apply(message.state);
                         }
                         break;
                     case "error":

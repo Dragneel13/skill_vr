@@ -10,6 +10,8 @@ namespace SkillShareVR.Hybrid
     {
         [DataMember] public string type;
         [DataMember(EmitDefaultValue = false)] public string room, token, name, role, device, key, organ, id;
+        [DataMember(EmitDefaultValue = false)] public string classroom, expectedClassroom;
+        [DataMember(EmitDefaultValue = false)] public int classroomProtocol;
         [DataMember] public object value;
         [DataMember(EmitDefaultValue = false)] public float? yaw, tilt;
     }

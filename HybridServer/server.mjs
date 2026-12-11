@@ -98,6 +98,7 @@ export function createClassroomServer({graceMs = 60_000, iceServers = []} = {}) 
           } else {
             room = rooms.get(typeof m.room === 'string' ? m.room.trim().toUpperCase() : '');
             if (!room || !roles.has(m.role)) return error('Room or participant role is invalid.');
+            if (m.expectedClassroom && m.expectedClassroom !== room.classroom) return error('Open the matching classroom before joining.');
             if (room.classroom === 'science' && m.classroomProtocol !== 1) return error('This client needs Science Laboratory support.');
             if (room.members.size >= 8) return error('This classroom is full.');
           }

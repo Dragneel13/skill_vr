@@ -79,3 +79,7 @@ The corrected Quest 2 APK passed the USB-backed browser teacher / Quest student 
 ## Second classroom browser and protocol checks
 
 Node integration tests passed existing anatomy authority and synchronization, default room type, invalid classroom rejection, legacy client rejection for science rooms, science join by ID, command isolation, and science reconnect. On an isolated server at port 8081, two browser tabs verified Science teacher creation and desktop student join by room ID. The browser selected Science automatically from the room ID. The same build also opened an Anatomy room and selected Brain successfully. No new Unity or Quest build was run.
+
+## Science Laboratory milestone 2 checks
+
+Both project assemblies compiled under the pinned Unity 6000.4.10f1 Roslyn compiler with references from the prior Unity build. This is a C# check outside the Editor. HybridServer tests passed cross-classroom rejection for the Science headset client, permission propagation, and Science reconnect. The AnatomyClassroom.unity Git diff is empty. The Unity batch log reports Editor exit 198 before import, and the interactive launch log reports no valid Editor license. Reports are in the parent workspace under Logs/Science-Laboratory-M2.

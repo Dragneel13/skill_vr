@@ -78,12 +78,16 @@ test('room authority, resume, signaling scope, eviction and end', async () => {
     lab.send({type:'create',name:'Lab teacher',classroom:'science',classroomProtocol:1});
     const labOwner=await lab.get('joined');
     assert.equal(labOwner.classroom,'science');
+    labStudent.send({type:'join',name:'Lab student',room:owner.room,role:'vr-student',expectedClassroom:'science',classroomProtocol:1});
+    assert.match((await labStudent.get('error')).message,/matching classroom/);
     labStudent.send({type:'join',name:'Lab student',room:labOwner.room,role:'vr-student'});
     assert.match((await labStudent.get('error')).message,/Science Laboratory support/);
     labStudent.send({type:'join',name:'Lab student',room:labOwner.room,role:'desktop-student',classroom:'anatomy',classroomProtocol:1});
     const labLearner=await labStudent.get('joined');
     assert.equal(labLearner.classroom,'science');
     assert.equal((await labStudent.get('snapshot')).classroom,'science');
+    lab.send({type:'permission',key:'students',value:true});
+    await labStudent.get('snapshot',m=>m.permissions.students);
     lab.send({type:'anatomy',key:'selected',value:'heart'});
     assert.match((await lab.get('error')).message,/Anatomy Classroom/);
     labStudent.socket.close();
@@ -91,7 +95,9 @@ test('room authority, resume, signaling scope, eviction and end', async () => {
     const labResume=await client();
     labResume.send({type:'resume',room:labOwner.room,token:labLearner.token});
     assert.equal((await labResume.get('joined')).classroom,'science');
-    assert.equal((await labResume.get('snapshot')).classroom,'science');
+    const resumedLab=await labResume.get('snapshot');
+    assert.equal(resumedLab.classroom,'science');
+    assert.equal(resumedLab.permissions.students,true);
     teacher.send({type:'end'});
     await resumed.get('ended');
   } finally {
