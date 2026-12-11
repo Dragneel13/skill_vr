@@ -1,0 +1,77 @@
+# Test record
+
+## 2026-12-10 research checkpoint
+
+- Workspace inspection found no existing Unity project or Git history. Unity executables were found for 2018.4.20f1 and 6000.4.10f1. The AndroidPlayer module directory was absent for both. ADB was unavailable on PATH. Node 24.14.0 and npm 11.9.0 were available.
+- All three reference clones completed. Git resolved their recorded revisions and reported clean working trees.
+- No Unity build, APK installation, network session, voice test or headset test was run. There is no application under test at this checkpoint.
+
+## Acceptance procedures
+
+1. Install the same APK on two Quest 2 headsets. Launch standalone, establish controller tracking, select roles and use the world-space UI.
+2. Create a room as teacher and join by code as learner. Confirm head and both hands update. Try a wrong code and a third client. Disconnect and reconnect the learner, then verify cleanup when the teacher leaves.
+3. Select, highlight, rotate, scale and detach organs on the teacher device. Compare names, descriptions and shared state on the learner device, including after late join.
+4. Attempt learner manipulation before permission, grant control, manipulate concurrently and revoke during movement. Check both peers converge and reject unauthorized commands.
+5. Verify two-way voice, mute and unmute from both devices. Repeat after a denied microphone permission, reconnect, and on separate networks if remote use is planned.
+6. Run a sustained anatomy session with voice active. Record APK version, Unity/package versions, headset OS, network topology, frame timings, duration, visible defects and evidence location.
+
+## Known bugs
+
+No application defects have been measured. Android tooling and physical hardware availability remain open.
+
+## 2026-12-10 standalone verification
+
+- Unity Hub successfully installed Android Build Support, SDK platform/build-tools 36, NDK r27c (27.2.12479018), and OpenJDK 17.0.18+8. The Android editor extension, SDK files, ADB, NDK metadata and Java executable were verified under this editor.
+- Unity Package Manager resolved Input System 1.16.0, URP 17.4.0, XRI 3.1.3, XR Management 4.5.3 and OpenXR 1.16.0. The lock file matches the manifest.
+- A Roslyn syntax parse passed for the classroom and editor source. Unity's compilation frontend failed when Windows Application Control blocked Bee.DotNet.dll (0x800711C7). The scene-generation and Android APK build commands both exited with code 1 before executing project code. See Logs/classroom-scene.log and Logs/quest-apk.log. Syntax checking does not establish compilation, scene correctness or hardware compatibility.
+- Both an existing Android SDK ADB and the Unity-bundled ADB ran successfully. Both device lists were empty. No APK was produced, and no physical headset test ran.
+
+### Configure, build and verify Milestone 2
+
+1. Open Unity Hub, then Installs. On 6000.4.10f1 select the gear menu and Add modules. Select Android Build Support, Android SDK & NDK Tools, and OpenJDK. In Unity under Edit > Preferences > External Tools, confirm the SDK, NDK and JDK use the installed Unity paths. [Unity Android dependency installation](https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/android/getting-started/sdksetup/install-dependencies)
+2. If compilation reports Application Control error 0x800711C7 for Bee.DotNet.dll, have the Windows administrator review the official Unity installation under the machine's application policy. Use a development machine authorized to run the Unity editor if the policy cannot be changed on this host.
+3. Open the workspace root in Unity 6000.4.10f1. After a clean import, choose SKILLSHARE VR > Create Classroom Scene. Open Assets/SkillsShare/Classroom/AnatomyClassroom.unity and check the classroom, camera, URP materials, six selectable forms and unique part IDs.
+4. Activate Android in File > Build Profiles. Use SKILLSHARE VR > Build Quest Development APK. The command configures the Android OpenXR loader, Meta Quest Support, Oculus Touch profile, Vulkan and ARM64/IL2CPP, and writes Builds/SkillShareVR-Anatomy.apk on success.
+5. Enable developer mode for a physical Quest 2, connect with a USB data cable, and accept the headset's USB debugging prompt. Check adb devices -l and confirm the connected model before installing the APK with adb install -r Builds/SkillShareVR-Anatomy.apk. [Meta device setup](https://developers.meta.com/vr/documentation/native/android/mobile-device-setup/)
+6. Disconnect the cable and launch SkillShare VR Anatomy from the headset's app library. Verify head and both controller poses, left-stick motion, right-stick snap turning, and trigger selection both at ray distance and within reach. Confirm the appropriate organ changes color, the label updates, and selecting another restores the first color. Check movement against the stand and walls and repeat after a headset suspend and resume.
+7. Record the APK hash, editor and headset OS versions, launch result, controller results and any error or visible defect here before closing the milestone.
+
+## Desktop presentation smoke test
+
+Chrome with WebGL software rendering and offline mode opened DesktopDemo/index.html from disk. A browser automation smoke test passed WebGL rendering, all seven organ buttons, model picking, drag rotation, rotation button, reset, teacher and learner viewpoints, keyboard movement and fullscreen, with zero browser errors. Visual checks showed the reset frame close to the initial framing. JavaScript syntax check passed. This demo has no network, XR or Android runtime.
+
+## Portable delivery and Unity 6.7 probe
+
+The ZIP extracted into a separate folder and passed the same offline smoke test in Edge. The Unity CLI compile command was directed only at the isolated probe. Editor installation was incomplete because its Visual C++ prerequisite stalled, so the Unity compiler did not start. There is no 6.7 compiler verdict, migrated Unity project, APK or physical Quest result.
+
+## Sourced anatomy desktop verification
+
+Offline Chrome WebGL smoke test passed seven organ selections, direct mesh picking, and toggles for body outline, muscles, skeleton and organ isolation. It also passed drag and button rotation, reset, viewpoint switching, keyboard movement and fullscreen. Visually inspected the rendered classroom with the imported anatomical models and Rocketbox teacher and learner figures. The Unity generator C# passed Roslyn syntax parsing. Unity 6000.7.0f1 is installed. Its isolated compile probe reached the Unity compiler and exited with code 1 after Windows Application Control blocked ScriptCompilationBuildProgram.Data.dll (0x800711C7). Unity scene generation, APK and physical headset verification were not performed.
+
+## Hybrid classroom verification
+
+- Node's live WebSocket protocol test passed teacher authority, rejection of unauthorized edits and role escalation, controller assignment, reconnect identity, same-room signaling enforcement, eviction, and session end.
+- Three independent Chrome profiles verified room creation, desktop student and observer joins, organ selection, highlight, isolate, skeleton state, per-organ rotation, shared edits, late join, reload and reconnect, teacher removal, and session end.
+- WebRTC in those profiles used synthetic microphone input. Remote audio tracks attached, inbound RTP bytes were received, and speaking indicators updated. Teacher mute and observer microphone grants passed. Physical microphones, separate-network TURN, and native Unity/Quest participants remain unverified.
+
+## Native integration verification
+
+PowerShell compiled the exact production C# protocol and WebSocket transport using Add-Type. Live interop against an independent instance of the unchanged server passed browser teacher to C# VR student and C# teacher to browser student, including selection, highlight, isolation, skeleton state, edit permissions and rotation. This harness ran the production transport outside the Editor. It did not validate Mono/IL2CPP, Unity rendering or XR input.
+
+Unity CLI ran the pinned 6000.4.10f1 editor against the integration checkout. Windows Application Control blocked Bee.DotNet.dll with 0x800711C7. Exit code 1 occurred before project compilation and scene generation. ADB saw no devices. There was no APK attempt or physical device test.
+
+## 2026-12-11 Unity compile recovery
+
+Unity CLI verified Android Build Support, Android SDK & NDK Tools, and OpenJDK for 6000.4.10f1. Windows had no standard pending-restart flags. The sandboxed Editor could not read Windows licensing system information. A run with ordinary Windows licensing access passed the previous Bee block and exposed CS0103 for XRSettings in OpenXR. Declaring com.unity.modules.vr 1.0.0 resolved it. The second Editor run exited zero and generated AnatomyClassroom, which is enabled in EditorBuildSettings. Complete Editor logs are in Logs/Builds/Quest2-767c744 in the parent workspace. The unchanged HybridServer protocol test passed.
+
+- Android build finished successfully with the AnatomyClassroom scene. APK package com.skillsharevr.anatomy, ARM64 IL2CPP, Vulkan, minimum API 32, target API 36, OpenXR, Quest 2 device metadata, and Oculus Touch controller profile. APK signature scheme v2 verified. The manifest grants Internet access and requires VR head tracking. APK size 58,743,586 bytes. SHA-256 9FFBD159DC457FAF0A3C1D3DFA8A8A355EAB7EF5E7F482528D48B604E98372E9.
+- The separate Unity Play Mode copy passed a live test with a desktop-role protocol peer. Verified both teacher/student role directions, selecting and highlighting the brain, applying organ rotation and isolation, layer state, learner permission grant and revoke, and session teardown. The final Unity-PlayMode-Smoke-R3.log contains the pass marker. Unity Search startup emitted an editor-side ArgumentOutOfRangeException during the test, which continued and passed. The peer test did not exercise browser UI or physical controller input.
+- ADB listed zero devices. APK installation, headset launch, controller interaction, Android runtime transport and native audio remain unverified. Native Unity WebRTC negotiation, microphone capture and remote playback are pending.
+
+## Physical Quest 2 startup
+
+ADB installed the development APK and cold-launched UnityPlayerGameActivity. Device logcat confirmed OpenXR FOCUSED and the headset tester saw AnatomyClassroom. Android shell probes returned HTTP 200 and WebSocket 101 through adb reverse tcp:8080 tcp:8080. The initial room join did not complete because lobby text overlapped. See the parent workspace's Logs/Builds/Quest2-767c744/Quest-Physical-Test for device, launch, transport and build evidence. Native voice remains unimplemented.
+
+The headset capture located the overlap in the classroom scene signs, which were resized in the scene and generator. A separate Quest log identified the reconnect loop as an IL2CPP simple-dictionary reader exception while applying an anatomy snapshot. The native client rotation decoder now uses fields for the seven supported organ IDs on the same wire protocol. The new development APK built, passed APK v2 signature verification, and installed and launched on Quest 2.
+
+The corrected Quest 2 APK passed the USB-backed browser teacher / Quest student and Quest teacher / browser student role tests. Confirmed controller use, browser-to-Quest isolated anatomy state, Quest-to-browser organ selection and isolation, and server snapshots for highlight, skeleton, atlas rotation and 45-degree individual Intestines rotation. See the parent workspace's Quest-Physical-Test/RESULTS.md and captured logs. Native voice, wireless testing and sustained two-headset acceptance remain pending.

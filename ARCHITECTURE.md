@@ -1,0 +1,17 @@
+# Proposed architecture
+
+A fresh Unity 6 URP project uses OpenXR Meta Quest support, the Touch Controller profile, XR Interaction Toolkit and Input System. Start with installed Unity 6000.4.10f1 if its Ubiq dependency and Android build checks pass. Target standalone Android ARM64 using IL2CPP and Vulkan. Pin editor and package versions after clean-import and headset verification.
+
+Use Ubiq for room messaging, avatar poses and WebRTC voice. Host a Node room relay on the same LAN for initial acceptance. Configure relay endpoints per deployment. Validate reachability over separate networks and determine whether ICE needs a TURN service. Extend the room service to bind the two admitted slots to connection identities and reject uninvited or excess connections. This admission check also protects room membership and voice setup.
+
+The teacher creates a private session. The room service admits one teacher and one learner. The teacher client acts as the classroom state authority and publishes revisioned snapshots. Commands name a stable organ ID and require the active control grant. Validate sender, grant, input range and revision before accepting updates. The teacher can always revoke a grant. Synchronize frequent transforms separately from discrete state, interpolate remote poses, and send a full snapshot on join or resync. On teacher disconnect, end the classroom. On learner disconnect, release the learner's grant.
+
+Keep locally bundled organ definitions and model assets separate from network state. Give each organ a stable ID, display name, educational description, default pose and layer. Synchronize selection, highlight, detached status and transform in classroom coordinates. Keep microphone, device permissions and local mute separate from teaching authority.
+
+See RESEARCH.md for upstream evidence and comparison.
+
+## Hybrid room implementation
+
+The hybrid viewer uses one Node HTTP/WebSocket authority, serving the existing desktop atlas. WebSocket snapshots contain a revision, anatomy state, permissions and public participants. The server assigns per-room identities and stores reconnect tokens privately. Stable organ IDs describe selection, selected-organ yaw, and highlight. Global yaw, tilt, layer visibility and isolation are shared. Each client's camera remains local.
+
+The Ubiq reference room server and WebRTC signaling model were inspected. The Unity project has no installed Ubiq runtime. This milestone uses the same central rendezvous and pairwise signaling pattern via the classroom endpoint. The Unity client must adapt the live classroom protocol before it can join the same room. The browser mesh supports eight participants per room and keeps media peer-to-peer. Its room authority validates sender membership and destination before forwarding ICE and SDP. See HybridServer/README.md for deployment and limits.

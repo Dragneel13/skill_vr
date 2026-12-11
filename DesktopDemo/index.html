@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillShare VR · Anatomy Classroom</title>
+<link rel="stylesheet" href="classroom.css">
+<script defer src="three.min.js"></script>
+<script defer src="anatomy-meshes.js"></script>
+<script defer src="rocketbox-avatar.js"></script>
+<script defer src="classroom.js"></script>
+<link rel="stylesheet" href="hybrid.css">
+<script defer src="voice.js"></script>
+<script defer src="hybrid.js"></script>
+</head>
+<body>
+<header><span class="brand"><span class="mark">✣</span> SkillShare <strong>VR</strong></span><span class="status">Anatomy classroom</span></header>
+<section id="room" hidden aria-label="Hybrid classroom">
+  <form id="room-form">
+    <label>Name <input id="participant-name" required maxlength="40" autocomplete="nickname"></label>
+    <label>Room ID <input id="room-code" maxlength="10" autocomplete="off"></label>
+    <label>Join as <select id="join-role"><option value="desktop-student">Desktop student</option><option value="vr-student">VR student (browser preview)</option><option value="observer">Observer</option></select></label>
+    <button type="submit" value="join">Join classroom</button>
+    <button type="submit" value="create">Create as teacher</button>
+  </form>
+  <div id="room-live" hidden>
+    <strong id="room-title"></strong>
+    <button id="copy-room">Copy room ID</button>
+    <button id="leave-room">Leave</button>
+    <button id="end-room" hidden>End session</button>
+    <button id="voice-join">Join audio</button>
+    <button id="voice-mic" disabled>Unmute microphone</button>
+    <label id="students-control" hidden><input type="checkbox" id="allow-students"> Allow student interaction</label>
+    <label id="observer-control" hidden><input type="checkbox" id="allow-observers"> Allow observer microphones</label>
+    <label id="controller-control" hidden>Student controller <select id="controller"></select></label>
+    <ul id="participants" aria-label="Participants"></ul>
+  </div>
+  <p id="room-status" role="status"></p>
+  <p id="voice-status" role="status"></p>
+</section>
+<main>
+<section class="studio" aria-label="Anatomy classroom">
+<div class="heading"><p>FOUNDATIONS OF ANATOMY</p><h1>Inside the human body</h1><div class="roles" aria-label="Local viewpoint"><button data-role="teacher" aria-pressed="true">Teacher view</button><button data-role="learner" aria-pressed="false">Learner view</button></div></div>
+<div id="viewport"><p id="message" role="status">Loading the anatomy classroom…</p></div>
+<div class="tools"><button id="showSkin" aria-pressed="true">Body outline</button><button id="showMuscles" aria-pressed="true">Muscles</button><button id="showBones" aria-pressed="false">Skeleton</button><button id="highlight" aria-pressed="true">Highlight</button><button id="isolate" aria-pressed="false">Isolate organ</button><button id="rotateLeft" title="Rotate selected organ left" aria-label="Rotate left">↶</button><button id="rotateRight" title="Rotate selected organ right" aria-label="Rotate right">↷</button><button id="reset">Reset view</button><button id="full">Fullscreen</button></div>
+<p class="hint">Drag to rotate · Click an organ to inspect · WASD to walk</p>
+</section>
+<aside>
+<h2>Organ explorer</h2>
+<div id="organs" aria-label="Organs"></div>
+<article aria-live="polite"><p id="system"></p><h3 id="organName"></h3><p id="description"></p><p id="fact"></p></article>
+<p class="caption">BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>.</p>
+</aside>
+</main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<linker>
+  <assembly fullname="Assembly-CSharp">
+    <type fullname="SkillShareVR.Hybrid.RoomCommand" preserve="all" />
+    <type fullname="SkillShareVR.Hybrid.RoomMessage" preserve="all" />
+    <type fullname="SkillShareVR.Hybrid.AnatomyState" preserve="all" />
+    <type fullname="SkillShareVR.Hybrid.OrganRotations" preserve="all" />
+    <type fullname="SkillShareVR.Hybrid.RoomPermissions" preserve="all" />
+    <type fullname="SkillShareVR.Hybrid.Participant" preserve="all" />
+  </assembly>
+</linker>
