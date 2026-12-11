@@ -45,3 +45,7 @@ The Android development build succeeded with the generated scene and Quest OpenX
 ## First physical Quest 2 launch
 
 The original development APK installed and launched on the connected Quest 2. The headset displayed the classroom and OpenXR reached FOCUSED. The first room attempt revealed overlapping lobby text. Updated ClassroomConsole to separate the room code and status and size labels to their available space. Unity built and signed a revised development APK under Logs/Builds/Quest2-767c744/Quest-Physical-Test in the parent workspace.
+
+## Second classroom milestone 1
+
+Added browser classroom cards and authoritative room type routing on the separate science-classroom branch. The same server provides role, permission and reconnect behavior. Science currently opens a room lobby. The Unity scene, models and experiments are pending.

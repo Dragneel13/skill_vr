@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SkillShare VR · Anatomy Classroom</title>
+<title>SkillShare VR · Classrooms</title>
 <link rel="stylesheet" href="classroom.css">
 <script defer src="three.min.js"></script>
 <script defer src="anatomy-meshes.js"></script>
@@ -14,7 +14,19 @@
 <script defer src="hybrid.js"></script>
 </head>
 <body>
-<header><span class="brand"><span class="mark">✣</span> SkillShare <strong>VR</strong></span><span class="status">Anatomy classroom</span></header>
+<header><span class="brand"><span class="mark">✣</span> SkillShare <strong>VR</strong></span><span class="status" id="classroom-status">Anatomy Classroom</span></header>
+<section id="classroom-picker" hidden aria-label="Choose a classroom to host">
+  <button type="button" class="classroom-card" data-classroom="anatomy" aria-pressed="true">
+    <span class="classroom-preview anatomy-preview" aria-hidden="true">♡</span>
+    <strong>Anatomy Classroom</strong>
+    <span>Explore the human body, organs and anatomical systems.</span>
+  </button>
+  <button type="button" class="classroom-card" data-classroom="science" aria-pressed="false">
+    <span class="classroom-preview science-preview" aria-hidden="true">⚗</span>
+    <strong>Science Laboratory</strong>
+    <span>Host a room for physics, chemistry and biology. Experiment stations are in development.</span>
+  </button>
+</section>
 <section id="room" hidden aria-label="Hybrid classroom">
   <form id="room-form">
     <label>Name <input id="participant-name" required maxlength="40" autocomplete="nickname"></label>
@@ -38,7 +50,7 @@
   <p id="room-status" role="status"></p>
   <p id="voice-status" role="status"></p>
 </section>
-<main>
+<main id="anatomy-classroom">
 <section class="studio" aria-label="Anatomy classroom">
 <div class="heading"><p>FOUNDATIONS OF ANATOMY</p><h1>Inside the human body</h1><div class="roles" aria-label="Local viewpoint"><button data-role="teacher" aria-pressed="true">Teacher view</button><button data-role="learner" aria-pressed="false">Learner view</button></div></div>
 <div id="viewport"><p id="message" role="status">Loading the anatomy classroom…</p></div>
@@ -52,5 +64,9 @@
 <p class="caption">BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>.</p>
 </aside>
 </main>
+<section id="science-classroom" hidden aria-labelledby="science-title">
+  <h1 id="science-title">Science Laboratory</h1>
+  <p>Use the room controls to invite participants and manage permissions. Experiment stations are in development.</p>
+</section>
 </body>
 </html>

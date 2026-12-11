@@ -1,1 +1,13 @@
 #room{margin:16px auto 0;max-width:1515px;padding:12px 18px;background:#121b27;border:1px solid var(--edge);border-radius:12px}#room-form,#room-live{display:flex;gap:9px;align-items:center;flex-wrap:wrap}#room [hidden],#room[hidden]{display:none!important}#room input:not([type=checkbox]),#room select{max-width:190px;padding:6px;background:#172637;color:inherit;border:1px solid var(--edge);border-radius:5px}#room label{font-size:14px}#room p{margin:4px 0;color:var(--muted);font-size:14px}#participants{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin:2px 0;padding:0;list-style:none}#participants li{background:#192a3d;padding:5px 8px;border-radius:7px;font-size:13px}#participants button{margin-left:5px;padding:3px 6px}button:disabled{cursor:default;opacity:.55}
+
+#classroom-picker,#science-classroom{max-width:1515px;margin:16px auto;padding:0 18px}
+#classroom-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#classroom-picker[hidden],#anatomy-classroom[hidden],#science-classroom[hidden]{display:none}
+.classroom-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px 14px;text-align:left;align-items:center;padding:14px;background:#121b27;border:1px solid var(--edge);border-radius:12px}
+.classroom-card[aria-pressed=true]{border-color:#74e1d6}
+.classroom-card strong{font-size:1.18rem}
+.classroom-card span:last-child{color:var(--muted)}
+.classroom-preview{display:grid;place-items:center;grid-row:span 2;min-height:70px;border-radius:8px;font-size:2.6rem}
+.anatomy-preview{background:#392536;color:#ffb1c3}
+.science-preview{background:#193d42;color:#9bf3df}
+@media(max-width:640px){#classroom-picker{grid-template-columns:1fr}}

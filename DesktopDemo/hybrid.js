@@ -6,10 +6,26 @@
   const status = message => { el('room-status').textContent = message; };
   const storageKey = 'skillshare-classroom-session-v1';
   const room = window.classroomRoom = { active:false, writable:false, send };
+  const classrooms = {anatomy:'Anatomy Classroom', science:'Science Laboratory'};
+  const cards = [...document.querySelectorAll('[data-classroom]')];
+  let selectedClassroom = 'anatomy';
   let socket, session, retry, joining, lastRevision = -1;
   let voice;
   try { session = JSON.parse(sessionStorage.getItem(storageKey)); } catch {}
   el('room').hidden = false;
+  el('classroom-picker').hidden = false;
+  function showClassroom(classroom) {
+    const science = classroom === 'science';
+    el('anatomy-classroom').hidden = science;
+    el('science-classroom').hidden = !science;
+    el('classroom-status').textContent = classrooms[science?'science':'anatomy'];
+    for (const card of cards) card.setAttribute('aria-pressed',String(card.dataset.classroom===classroom));
+    if (!science) window.dispatchEvent(new Event('resize'));
+  }
+  for (const card of cards) card.onclick = () => {
+    selectedClassroom = card.dataset.classroom;
+    showClassroom(selectedClassroom);
+  };
 
   function send(payload) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload));
@@ -25,6 +41,8 @@
     voice = null;
     el('room-live').hidden = true;
     el('room-form').hidden = false;
+    el('classroom-picker').hidden = false;
+    showClassroom(selectedClassroom);
     window.classroomView?.setWritable(true);
     status(reason);
   }
@@ -45,7 +63,7 @@
     room.writable = teacher || (self.role !== 'observer' && permissions.students &&
       (!permissions.controller || permissions.controller === self.id));
     window.classroomView?.setWritable(room.writable);
-    window.classroomView?.apply(data.state);
+    if (session.classroom !== 'science') window.classroomView?.apply(data.state);
     el('allow-students').checked = permissions.students;
     el('allow-observers').checked = permissions.observerMic;
     const controller = el('controller');
@@ -83,7 +101,9 @@
         room.active = true;
         el('room-live').hidden = false;
         el('room-form').hidden = true;
-        el('room-title').textContent = `Room ${session.room}`;
+        el('classroom-picker').hidden = true;
+        showClassroom(session.classroom ?? 'anatomy');
+        el('room-title').textContent = `${classrooms[session.classroom] ?? classrooms.anatomy} · Room ${session.room}`;
         const teacher = session.role==='teacher';
         for(const id of ['end-room','students-control','observer-control','controller-control']) el(id).hidden=!teacher;
         voice?.dispose();
@@ -112,7 +132,7 @@
   }
   el('room-form').onsubmit = event => {
     event.preventDefault();
-    joining={type:event.submitter.value,name:el('participant-name').value,
+    joining={type:event.submitter.value,name:el('participant-name').value,classroomProtocol:1,classroom:selectedClassroom,
       room:el('room-code').value,role:event.submitter.value==='join'?el('join-role').value:undefined};
     status('Connecting…');
     if(socket?.readyState===WebSocket.OPEN) { send(joining); joining=null; }
@@ -129,6 +149,8 @@
   };
   if(session) {
     room.active = true;
+    el('classroom-picker').hidden = true;
+    showClassroom(session.classroom ?? 'anatomy');
     window.classroomView?.setWritable(false);
     connect();
   } else status('Create a classroom or join with a room ID.');

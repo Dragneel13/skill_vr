@@ -32,6 +32,7 @@ test('room authority, resume, signaling scope, eviction and end', async () => {
     const teacher=await client(), student=await client(), observer=await client(), outside=await client();
     teacher.send({type:'create',name:'Teacher'});
     const owner=await teacher.get('joined');
+    assert.equal(owner.classroom,'anatomy');
     student.send({type:'join',room:owner.room,role:'teacher',name:'Student'});
     await student.get('error');
     student.send({type:'join',room:owner.room,role:'desktop-student',name:'Student'});
@@ -71,6 +72,26 @@ test('room authority, resume, signaling scope, eviction and end', async () => {
     const old=await client();
     old.send({type:'resume',room:owner.room,token:watcher.token});
     await old.get('ended');
+    const lab=await client(), labStudent=await client();
+    lab.send({type:'create',name:'Lab teacher',classroom:'unknown',classroomProtocol:1});
+    await lab.get('error');
+    lab.send({type:'create',name:'Lab teacher',classroom:'science',classroomProtocol:1});
+    const labOwner=await lab.get('joined');
+    assert.equal(labOwner.classroom,'science');
+    labStudent.send({type:'join',name:'Lab student',room:labOwner.room,role:'vr-student'});
+    assert.match((await labStudent.get('error')).message,/Science Laboratory support/);
+    labStudent.send({type:'join',name:'Lab student',room:labOwner.room,role:'desktop-student',classroom:'anatomy',classroomProtocol:1});
+    const labLearner=await labStudent.get('joined');
+    assert.equal(labLearner.classroom,'science');
+    assert.equal((await labStudent.get('snapshot')).classroom,'science');
+    lab.send({type:'anatomy',key:'selected',value:'heart'});
+    assert.match((await lab.get('error')).message,/Anatomy Classroom/);
+    labStudent.socket.close();
+    await lab.get('snapshot',m=>m.participants.some(p=>p.id===labLearner.id&&!p.online));
+    const labResume=await client();
+    labResume.send({type:'resume',room:labOwner.room,token:labLearner.token});
+    assert.equal((await labResume.get('joined')).classroom,'science');
+    assert.equal((await labResume.get('snapshot')).classroom,'science');
     teacher.send({type:'end'});
     await resumed.get('ended');
   } finally {

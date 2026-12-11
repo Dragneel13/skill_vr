@@ -38,3 +38,8 @@ Finish the official Unity 6.7 installation before running the isolated compiler 
 ## Quest 2 device acceptance
 
 The Unity compile and scene-generation prerequisite is complete on the pinned editor. The development APK build, signature and Android manifest have been verified. Connect a developer-enabled Quest 2 and follow UNITY_HYBRID.md. Verify both teacher/student role directions, shared anatomy, learner grants and controller input on real hardware. Track native voice separately because Unity currently has no media or signaling implementation.
+
+## Science Laboratory
+
+- Approve the classroom-selection and room-type milestone before starting the separate Unity environment, as required by AGENTS.md.
+- Source verified lab equipment, implement both clients and the six experiments, test shared experiment state with a real Quest and a desktop browser, and build a separate APK.

@@ -41,7 +41,7 @@ export function createClassroomServer({graceMs = 60_000, iceServers = []} = {}) 
   };
   const publicMember = ({id,name,role,device,socket,muted,voiceReady,speaking}) =>
     ({id,name,role,device,online:!!socket,muted,voiceReady,speaking});
-  const snapshot = room => ({ type:'snapshot', revision:room.revision, state:room.state,
+  const snapshot = room => ({ type:'snapshot', classroom:room.classroom, revision:room.revision, state:room.state,
     permissions:room.permissions, participants:[...room.members.values()].map(publicMember) });
   const publish = room => { room.revision++; broadcast(room,snapshot(room)); };
   const end = (room,reason) => {
@@ -87,14 +87,18 @@ export function createClassroomServer({graceMs = 60_000, iceServers = []} = {}) 
           const name = typeof m.name === 'string' ? m.name.trim().slice(0,40) : '';
           if (!name) return error('Enter your name.');
           if (m.type === 'create') {
+            const classroom = m.classroom ?? 'anatomy';
+            if (classroom !== 'anatomy' && classroom !== 'science') return error('Unknown classroom type.');
+            if (classroom === 'science' && m.classroomProtocol !== 1) return error('This client needs Science Laboratory support.');
             let id;
             do { id=randomBytes(5).toString('hex').toUpperCase(); } while (rooms.has(id));
-            room={id,members:new Map(),revision:0,state:structuredClone(defaults),
+            room={id,classroom,members:new Map(),revision:0,state:classroom==='anatomy'?structuredClone(defaults):null,
               permissions:{students:false,observerMic:false,controller:null}};
             rooms.set(id,room);
           } else {
             room = rooms.get(typeof m.room === 'string' ? m.room.trim().toUpperCase() : '');
             if (!room || !roles.has(m.role)) return error('Room or participant role is invalid.');
+            if (room.classroom === 'science' && m.classroomProtocol !== 1) return error('This client needs Science Laboratory support.');
             if (room.members.size >= 8) return error('This classroom is full.');
           }
           member={id:randomUUID(),token:randomBytes(32).toString('hex'),name,
@@ -109,7 +113,7 @@ export function createClassroomServer({graceMs = 60_000, iceServers = []} = {}) 
         previous?.close(4000,'Reconnected elsewhere');
         member.voiceReady=false;
         member.speaking=false;
-        send(socket,{type:'joined',room:room.id,id:member.id,token:member.token,role:member.role,iceServers});
+        send(socket,{type:'joined',classroom:room.classroom,room:room.id,id:member.id,token:member.token,role:member.role,iceServers});
         return publish(room);
       }
       if (!rooms.has(room.id) || member.socket !== socket || !room.members.has(member.id)) return;
@@ -129,6 +133,7 @@ export function createClassroomServer({graceMs = 60_000, iceServers = []} = {}) 
         return publish(room);
       }
       if (m.type==='anatomy') {
+        if (room.classroom !== 'anatomy') return error('Anatomy controls require an Anatomy Classroom.');
         const permitted = teacher || (member.role!=='observer' && room.permissions.students &&
           (!room.permissions.controller || room.permissions.controller===member.id));
         if (!permitted) return error('The teacher controls the anatomy.');
