@@ -67,3 +67,7 @@ Added local interactive pendulum, mirror reflection and glass-slab refraction to
 ## Science Chemistry and Biology milestone 4
 
 Implemented four local XR experiments using original project-authored meshes and illustrative slide textures. The titration computes pH and equivalence from concentration and delivered volume. The precipitation panel computes calcium carbonate yield from limiting reagent amounts. The Biology bench supports slide mounting, microscope controls and selective inspection of two schematic 3D cell models. See UNITY_HYBRID.md for equations and operation.
+
+## Unified dashboard milestone 5
+
+The dashboard is the home page of the existing HybridServer. Anatomy and Science have distinct browser lobby URLs and still use the same room authority and WebSocket endpoint. Browsers send expectedClassroom on join so the server rejects a room ID from the other classroom. The Anatomy atlas loads on demand and still opens from disk. The Science workflow provides room entry and device guidance for the existing local Quest experiments.

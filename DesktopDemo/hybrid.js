@@ -1,31 +1,96 @@
 'use strict';
 
 (() => {
-  if (!['http:', 'https:'].includes(location.protocol)) return;
   const el = id => document.getElementById(id);
-  const status = message => { el('room-status').textContent = message; };
+  let atlas;
+  function loadAtlas() {
+    atlas ??= ['three.min.js', 'anatomy-meshes.js', 'rocketbox-avatar.js', 'classroom.js'].reduce(
+      (previous, source) => previous.then(() => new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = source;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.append(script);
+      })), Promise.resolve());
+    return atlas;
+  }
+  if (location.protocol === 'file:') {
+    el('anatomy-classroom').hidden = false;
+    for (const link of document.querySelectorAll('[data-dashboard]')) link.href = './index.html';
+    loadAtlas().catch(() => { el('message').textContent = 'The offline atlas files could not load.'; });
+    return;
+  }
+
+  const status = (message, error = false) => {
+    el('room-status').textContent = message;
+    el('room-status').dataset.error = String(error);
+  };
   const storageKey = 'skillshare-classroom-session-v1';
   const room = window.classroomRoom = { active:false, writable:false, send };
-  const classrooms = {anatomy:'Anatomy Classroom', science:'Science Laboratory'};
-  const cards = [...document.querySelectorAll('[data-classroom]')];
-  let selectedClassroom = 'anatomy';
-  let socket, session, retry, joining, lastRevision = -1;
+  const classrooms = { anatomy:'Anatomy Classroom', science:'Science Laboratory' };
+  const requestedClassroom = () => {
+    const value = new URLSearchParams(location.search).get('classroom');
+    return Object.hasOwn(classrooms, value) ? value : null;
+  };
+  let selectedClassroom = requestedClassroom();
+  let socket, session, retry, joining, attemptTimer, latestSnapshot, lastRevision = -1;
   let voice;
   try { session = JSON.parse(sessionStorage.getItem(storageKey)); } catch {}
-  el('room').hidden = false;
-  el('classroom-picker').hidden = false;
-  function showClassroom(classroom) {
-    const science = classroom === 'science';
-    el('anatomy-classroom').hidden = science;
-    el('science-classroom').hidden = !science;
-    el('classroom-status').textContent = classrooms[science?'science':'anatomy'];
-    for (const card of cards) card.setAttribute('aria-pressed',String(card.dataset.classroom===classroom));
-    if (!science) window.dispatchEvent(new Event('resize'));
+  const form = el('room-form');
+  const submitButtons = [...form.querySelectorAll('button[type=submit]')];
+
+  function setPending(pending) {
+    if (!pending) clearTimeout(attemptTimer);
+    form.setAttribute('aria-busy', String(pending));
+    for (const submit of submitButtons) submit.disabled = pending;
   }
-  for (const card of cards) card.onclick = () => {
-    selectedClassroom = card.dataset.classroom;
-    showClassroom(selectedClassroom);
-  };
+
+  function showClassroom(classroom, focus = false) {
+    const science = classroom === 'science';
+    selectedClassroom = classroom;
+    el('classroom-picker').hidden = Boolean(classroom);
+    el('resume-room').hidden = !session;
+    el('room').hidden = !classroom;
+    el('classroom-status').hidden = !classroom;
+    el('classroom-status').textContent = classrooms[classroom] ?? '';
+    el('room-heading').textContent = classrooms[classroom] ?? '';
+    el('anatomy-classroom').hidden = classroom !== 'anatomy';
+    el('science-classroom').hidden = !science;
+    if (focus) el(classroom ? 'room-heading' : 'welcome-title').focus();
+    if (classroom === 'anatomy') {
+      loadAtlas().then(() => {
+        window.classroomView?.setWritable(!room.active || room.writable);
+        if (latestSnapshot) window.classroomView?.apply(latestSnapshot.state);
+        window.dispatchEvent(new Event('resize'));
+      }).catch(() => { el('message').textContent = 'The anatomy viewer could not load. Reload to try again.'; });
+    }
+  }
+
+  function navigate(classroom) {
+    history.pushState(null, '', classroom ? '?classroom=' + classroom : location.pathname);
+    showClassroom(classroom, true);
+  }
+
+  for (const link of document.querySelectorAll('[data-dashboard], [data-classroom]')) {
+    link.addEventListener('click', event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (form.getAttribute('aria-busy') === 'true') return;
+      const classroom = link.dataset.classroom;
+      if (classroom && session) {
+        navigate(session.classroom ?? 'anatomy');
+        if (classroom !== session.classroom) status('Leave the active room before opening another classroom.');
+      } else {
+        if (!session) status('');
+        navigate(classroom ?? null);
+      }
+    });
+  }
+  el('resume-room').onclick = () => navigate(session.classroom ?? 'anatomy');
+  addEventListener('popstate', () => {
+    const classroom = requestedClassroom();
+    showClassroom(classroom && session ? session.classroom ?? 'anatomy' : classroom);
+  });
 
   function send(payload) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload));
@@ -36,12 +101,14 @@
     sessionStorage.removeItem(storageKey);
     room.active = room.writable = false;
     lastRevision = -1;
+    latestSnapshot = null;
+    joining = null;
+    setPending(false);
     clearTimeout(retry);
     voice?.dispose();
     voice = null;
     el('room-live').hidden = true;
     el('room-form').hidden = false;
-    el('classroom-picker').hidden = false;
     showClassroom(selectedClassroom);
     window.classroomView?.setWritable(true);
     status(reason);
@@ -56,6 +123,7 @@
   function applySnapshot(data) {
     if (!session || data.revision < lastRevision) return;
     lastRevision = data.revision;
+    if (session.classroom !== 'science') latestSnapshot = data;
     const self = data.participants.find(person => person.id === session.id);
     if (!self) return;
     const {permissions} = data;
@@ -95,24 +163,30 @@
       if (socket !== connection) return;
       const data = JSON.parse(event.data);
       if (data.type==='joined') {
+        setPending(false);
         session = data;
         sessionStorage.setItem(storageKey,JSON.stringify(data));
         lastRevision = -1;
         room.active = true;
         el('room-live').hidden = false;
         el('room-form').hidden = true;
-        el('classroom-picker').hidden = true;
         showClassroom(session.classroom ?? 'anatomy');
         el('room-title').textContent = `${classrooms[session.classroom] ?? classrooms.anatomy} · Room ${session.room}`;
         const teacher = session.role==='teacher';
         for(const id of ['end-room','students-control','observer-control','controller-control']) el(id).hidden=!teacher;
         voice?.dispose();
         voice = window.createClassroomVoice?.({id:session.id,iceServers:data.iceServers,send});
-        status('Connected');
+        status(teacher ? 'Your room is ready. Share the room ID with your class.' : 'Connected to your classroom.');
       } else if (data.type==='snapshot') applySnapshot(data);
       else if (data.type==='signal') voice?.signal(data);
       else if (data.type==='ended') { connection.ended = true; disconnect(data.reason); }
-      else if (data.type==='error') status(data.message);
+      else if (data.type==='error') {
+        setPending(false);
+        const message = data.message === 'Room or participant role is invalid.'
+          ? 'Room ID not found. Check the code with your teacher.'
+          : data.message;
+        status(message,true);
+      }
     };
     connection.onclose = event => {
       if (socket !== connection) return;
@@ -120,7 +194,12 @@
         disconnect('This participant reconnected in another window.');
         return;
       }
-      if (!session) { if (!connection.ended) status('Classroom server disconnected. Try joining again.'); return; }
+      if (!session) {
+        joining = null;
+        setPending(false);
+        if (!connection.ended) status('Classroom server disconnected. Try again.',true);
+        return;
+      }
       voice?.dispose();
       voice=null;
       room.active=true;
@@ -130,14 +209,48 @@
       retry=setTimeout(connect,1000);
     };
   }
-  el('room-form').onsubmit = event => {
+  form.onsubmit = event => {
     event.preventDefault();
-    joining={type:event.submitter.value,name:el('participant-name').value,classroomProtocol:1,classroom:selectedClassroom,
-      room:el('room-code').value,role:event.submitter.value==='join'?el('join-role').value:undefined};
-    status('Connecting…');
-    if(socket?.readyState===WebSocket.OPEN) { send(joining); joining=null; }
-    else if(socket?.readyState!==WebSocket.CONNECTING) connect();
+    if (form.getAttribute('aria-busy') === 'true' || !selectedClassroom) return;
+    const type = event.submitter?.value ?? 'join';
+    const nameInput = el('participant-name');
+    const codeInput = el('room-code');
+    const name = nameInput.value.trim();
+    const code = codeInput.value.trim().toUpperCase();
+    for (const input of [nameInput,codeInput]) input.removeAttribute('aria-invalid');
+    const invalid = (field, message) => {
+      field.setAttribute('aria-invalid','true');
+      status(message,true);
+      field.focus();
+    };
+    if (!name) return invalid(nameInput,'Enter your name to continue.');
+    if (type === 'join' && !/^[0-9A-F]{10}$/.test(code)) {
+      return invalid(codeInput,'Enter the 10-character room ID using letters A–F and numbers.');
+    }
+    joining = type === 'create'
+      ? { type, name, classroomProtocol:1, classroom:selectedClassroom }
+      : { type, name, classroomProtocol:1, expectedClassroom:selectedClassroom, room:code, role:el('join-role').value };
+    setPending(true);
+    status(type === 'create' ? 'Creating your room…' : 'Joining your room…');
+    attemptTimer = setTimeout(() => {
+      const timedOut = socket;
+      socket = null;
+      joining = null;
+      timedOut?.close();
+      setPending(false);
+      status('The classroom server took too long to respond. Try again.',true);
+    }, 10000);
+    if (socket?.readyState === WebSocket.OPEN) { send(joining); joining = null; }
+    else if (socket?.readyState !== WebSocket.CONNECTING) connect();
   };
+  el('room-code').addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    form.requestSubmit(form.querySelector('[value=join]'));
+  });
+  for (const input of [el('participant-name'),el('room-code')]) {
+    input.addEventListener('input', () => input.removeAttribute('aria-invalid'));
+  }
   el('allow-students').onchange = event => sendPermission('students',event.target.checked);
   el('allow-observers').onchange = event => sendPermission('observerMic',event.target.checked);
   el('controller').onchange = event => sendPermission('controller',event.target.value || null);
@@ -149,9 +262,10 @@
   };
   if(session) {
     room.active = true;
-    el('classroom-picker').hidden = true;
+    el('room-form').hidden = true;
     showClassroom(session.classroom ?? 'anatomy');
+    status('Reconnecting to your room…');
     window.classroomView?.setWritable(false);
     connect();
-  } else status('Create a classroom or join with a room ID.');
+  } else showClassroom(selectedClassroom);
 })();

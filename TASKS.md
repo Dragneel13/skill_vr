@@ -57,3 +57,10 @@ The Science Physics milestone is implemented. Experiment state is local. Milesto
 
 - [x] Build, verify, install and launch the separate Milestone 4 APK.
 - [x] Add the ray-controlled titration flow-rate slider and verify its dosing rate in Play Mode.
+
+## Unified dashboard milestone 5
+
+- [x] Provide a responsive home page and distinct Anatomy and Science room workflows.
+- [x] Use the existing server validation for classroom-specific joins.
+- [x] Preserve the offline Anatomy viewer and the Unity scenes and clients.
+- [ ] Obtain approval before starting the next milestone.

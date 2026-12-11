@@ -111,3 +111,9 @@ The final revision moved Chemistry and Biology inspection labels above the exper
 ### Quest readability follow-up
 
 The titration burette now starts and resets docked so Flow and 0.10 mL respond immediately. The rate label sits below its slider thumb. Both benches use centered readouts and the microscope field sits in front of the equipment. The corrected APK built and passed v2 verification. Play Mode passed all four experiments and measured a 0.100 mL dose immediately after Reset. Evidence is in the parent workspace under Logs/Science-Life-M4/Readability.
+
+## Unified dashboard milestone 5
+
+A Chrome Playwright run used independent teacher, student and observer browser contexts. Both classroom cards and actual preview images rendered. Anatomy and Science room creation and student joins passed. The suite checked missing name, malformed ID, an unknown ID submitted with Enter, and cross-classroom rejection in both directions. It checked desktop student and observer roles, teacher-granted Anatomy editing, shared organ selection, stable participant identity after reload in both rooms, and returning from the dashboard to an active session. Desktop and iPhone 13 viewport emulation passed layout checks for both workflows. The offline Anatomy atlas opened and supported organ selection.
+
+The existing HybridServer integration test passed authority, permissions, reconnect, signaling scope, eviction and session end. The production Unity C# protocol and connection classes joined both browser-created room types as VR students and decoded their snapshots in a standalone harness. The harness supplied a console substitute for Unity's warning logger. A new physical Quest test and real mobile-device test were outside this run. Preview PNGs are the only additions to the server's static route allowlist. Evidence and captures are in the parent workspace under Logs/Dashboard-M5.

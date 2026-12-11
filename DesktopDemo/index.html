@@ -3,56 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Choose a SkillShare VR classroom, host a session or join with a room ID.">
 <title>SkillShare VR · Classrooms</title>
 <link rel="stylesheet" href="classroom.css">
-<script defer src="three.min.js"></script>
-<script defer src="anatomy-meshes.js"></script>
-<script defer src="rocketbox-avatar.js"></script>
-<script defer src="classroom.js"></script>
 <link rel="stylesheet" href="hybrid.css">
 <script defer src="voice.js"></script>
 <script defer src="hybrid.js"></script>
 </head>
 <body>
-<header><span class="brand"><span class="mark">✣</span> SkillShare <strong>VR</strong></span><span class="status" id="classroom-status">Anatomy Classroom</span></header>
-<section id="classroom-picker" hidden aria-label="Choose a classroom to host">
-  <button type="button" class="classroom-card" data-classroom="anatomy" aria-pressed="true">
-    <span class="classroom-preview anatomy-preview" aria-hidden="true">♡</span>
-    <strong>Anatomy Classroom</strong>
-    <span>Explore the human body, organs and anatomical systems.</span>
-  </button>
-  <button type="button" class="classroom-card" data-classroom="science" aria-pressed="false">
-    <span class="classroom-preview science-preview" aria-hidden="true">⚗</span>
-    <strong>Science Laboratory</strong>
-    <span>Host a room for physics, chemistry and biology. Experiment stations are in development.</span>
-  </button>
-</section>
-<section id="room" hidden aria-label="Hybrid classroom">
-  <form id="room-form">
-    <label>Name <input id="participant-name" required maxlength="40" autocomplete="nickname"></label>
-    <label>Room ID <input id="room-code" maxlength="10" autocomplete="off"></label>
-    <label>Join as <select id="join-role"><option value="desktop-student">Desktop student</option><option value="vr-student">VR student (browser preview)</option><option value="observer">Observer</option></select></label>
-    <button type="submit" value="join">Join classroom</button>
-    <button type="submit" value="create">Create as teacher</button>
-  </form>
-  <div id="room-live" hidden>
-    <strong id="room-title"></strong>
-    <button id="copy-room">Copy room ID</button>
-    <button id="leave-room">Leave</button>
-    <button id="end-room" hidden>End session</button>
-    <button id="voice-join">Join audio</button>
-    <button id="voice-mic" disabled>Unmute microphone</button>
-    <label id="students-control" hidden><input type="checkbox" id="allow-students"> Allow student interaction</label>
-    <label id="observer-control" hidden><input type="checkbox" id="allow-observers"> Allow observer microphones</label>
-    <label id="controller-control" hidden>Student controller <select id="controller"></select></label>
-    <ul id="participants" aria-label="Participants"></ul>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/" data-dashboard><span class="mark" aria-hidden="true">✣</span> SkillShare <strong>VR</strong></a>
+    <nav aria-label="Main navigation"><a href="/" data-dashboard>Classrooms</a><span id="classroom-status" class="status" hidden></span></nav>
   </div>
-  <p id="room-status" role="status"></p>
-  <p id="voice-status" role="status"></p>
+</header>
+<section id="classroom-picker" class="page-shell" hidden aria-labelledby="welcome-title">
+  <div class="welcome">
+    <p class="eyebrow">Welcome to SkillShare VR</p>
+    <h1 id="welcome-title" tabindex="-1">Choose your classroom.</h1>
+    <p>Start a session as a teacher or join your class with a room ID.</p>
+    <button id="resume-room" class="primary" type="button" hidden>Return to your room</button>
+  </div>
+  <div class="classroom-grid">
+    <article class="classroom-card anatomy-card">
+      <div class="classroom-preview anatomy-preview"><img src="anatomy-preview.png" width="1040" height="720" alt="Human muscular anatomy in the interactive SkillShare VR atlas"></div>
+      <div class="card-content">
+        <p class="eyebrow">Browser and Quest</p>
+        <h2>Anatomy Classroom</h2>
+        <p>Explore the human body through interactive 3D anatomy.</p>
+        <ul class="topics"><li>Human skeleton</li><li>Organs</li><li>Muscular system</li></ul>
+        <a class="primary" href="?classroom=anatomy" data-classroom="anatomy">Open Anatomy Classroom <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+    <article class="classroom-card science-card">
+      <div class="classroom-preview science-preview"><img src="science-preview.png" loading="lazy" width="1440" height="900" alt="The Science Laboratory’s physics, chemistry and biology workbenches"></div>
+      <div class="card-content">
+        <p class="eyebrow">Browser rooms · Quest activities</p>
+        <h2>Science Laboratory</h2>
+        <p>Learn science through interactive virtual experiments on Quest.</p>
+        <ul class="topics"><li>Physics</li><li>Chemistry</li><li>Biology</li></ul>
+        <a class="primary" href="?classroom=science" data-classroom="science">Open Science Laboratory <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+  </div>
 </section>
-<main id="anatomy-classroom">
+<section id="room" class="page-shell" hidden aria-labelledby="room-heading">
+  <a class="back-link" href="/" data-dashboard>← All classrooms</a>
+  <h1 id="room-heading" tabindex="-1"></h1>
+  <div class="room-panel">
+    <form id="room-form" novalidate>
+      <div class="name-field"><label for="participant-name">Your name</label><input id="participant-name" required maxlength="40" autocomplete="nickname"></div>
+      <div class="room-actions">
+        <div class="room-action">
+          <h2>Host a session</h2>
+          <p>Create a room and share its ID with your class.</p>
+          <button class="primary" type="submit" value="create">Create as teacher</button>
+        </div>
+        <div class="room-action">
+          <h2>Join a session</h2>
+          <div class="join-fields">
+            <div><label for="room-code">Room ID</label><input id="room-code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="10 characters" aria-describedby="room-status"></div>
+            <div><label for="join-role">Join as</label><select id="join-role"><option value="desktop-student">Desktop student</option><option value="observer">Observer</option><option value="vr-student">VR student (browser preview)</option></select></div>
+          </div>
+          <button class="primary" type="submit" value="join">Join classroom</button>
+        </div>
+      </div>
+    </form>
+    <div id="room-live" hidden>
+      <strong id="room-title"></strong>
+      <button id="copy-room">Copy room ID</button>
+      <button id="leave-room">Leave</button>
+      <button id="end-room" hidden>End session</button>
+      <button id="voice-join">Join audio</button>
+      <button id="voice-mic" disabled>Unmute microphone</button>
+      <label id="students-control" hidden><input type="checkbox" id="allow-students"> Allow student interaction</label>
+      <label id="observer-control" hidden><input type="checkbox" id="allow-observers"> Allow observer microphones</label>
+      <label id="controller-control" hidden>Student controller <select id="controller"></select></label>
+      <ul id="participants" aria-label="Participants"></ul>
+    </div>
+    <p id="room-status" role="status"></p>
+    <p id="voice-status" role="status"></p>
+  </div>
+</section>
+<main id="anatomy-classroom" hidden>
 <section class="studio" aria-label="Anatomy classroom">
-<div class="heading"><p>FOUNDATIONS OF ANATOMY</p><h1>Inside the human body</h1><div class="roles" aria-label="Local viewpoint"><button data-role="teacher" aria-pressed="true">Teacher view</button><button data-role="learner" aria-pressed="false">Learner view</button></div></div>
+<div class="heading"><p>FOUNDATIONS OF ANATOMY</p><h2>Inside the human body</h2><div class="roles" aria-label="Local viewpoint"><button data-role="teacher" aria-pressed="true">Teacher view</button><button data-role="learner" aria-pressed="false">Learner view</button></div></div>
 <div id="viewport"><p id="message" role="status">Loading the anatomy classroom…</p></div>
 <div class="tools"><button id="showSkin" aria-pressed="true">Body outline</button><button id="showMuscles" aria-pressed="true">Muscles</button><button id="showBones" aria-pressed="false">Skeleton</button><button id="highlight" aria-pressed="true">Highlight</button><button id="isolate" aria-pressed="false">Isolate organ</button><button id="rotateLeft" title="Rotate selected organ left" aria-label="Rotate left">↶</button><button id="rotateRight" title="Rotate selected organ right" aria-label="Rotate right">↷</button><button id="reset">Reset view</button><button id="full">Fullscreen</button></div>
 <p class="hint">Drag to rotate · Click an organ to inspect · WASD to walk</p>
@@ -64,9 +99,21 @@
 <p class="caption">BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>.</p>
 </aside>
 </main>
-<section id="science-classroom" hidden aria-labelledby="science-title">
-  <h1 id="science-title">Science Laboratory</h1>
-  <p>Use the room controls to invite participants and manage permissions. Experiment stations are in development.</p>
+<section id="science-classroom" class="page-shell" hidden aria-labelledby="science-title">
+  <div class="science-guide">
+    <div>
+      <p class="eyebrow">Science Laboratory on Quest</p>
+      <h2 id="science-title">From room to workbench</h2>
+      <p>On Quest, open the Science Laboratory and enter the same room ID. Browser participants can join the room, see the roster and use browser audio. Experiments run on the headset.</p>
+      <ul class="station-list">
+        <li><strong>Physics</strong> Pendulum, reflection and refraction</li>
+        <li><strong>Chemistry</strong> Virtual titration and precipitation</li>
+        <li><strong>Biology</strong> Virtual microscope and 3D cell exploration</li>
+      </ul>
+    </div>
+    <img src="science-preview.png" loading="lazy" width="1440" height="900" alt="Science Laboratory workbenches in Unity">
+  </div>
 </section>
+<footer class="page-shell site-footer"><span>SkillShare VR</span><span>Anatomy imagery by BodyParts3D / DBCLS · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></footer>
 </body>
 </html>

@@ -10,7 +10,10 @@ const defaults = { selected:'heart', highlight:true, shell:true, muscles:true, b
 const roles = new Set(['desktop-student','vr-student','observer']);
 const layers = ['highlight','shell','muscles','bones','isolate'];
 const files = new Map([
-  ['/', ['index.html','text/html']], ...['classroom','hybrid'].map(x => [`/${x}.css`,[`${x}.css`,'text/css']]),
+  ['/', ['index.html','text/html']],
+  ['/anatomy-preview.png', ['anatomy-preview.png','image/png']],
+  ['/science-preview.png', ['science-preview.png','image/png']],
+  ...['classroom','hybrid'].map(x => [`/${x}.css`,[`${x}.css`,'text/css']]),
   ...['three.min','anatomy-meshes','rocketbox-avatar','classroom','hybrid','voice'].map(x => [`/${x}.js`,[`${x}.js`,'text/javascript']])
 ]);
 
