@@ -55,3 +55,7 @@ Added browser classroom cards and authoritative room type routing on the separat
 ScienceLaboratoryProject generates a separate scene from the existing XR and URP configuration. It keeps the Anatomy scene asset intact and registers both scenes for the laboratory build. Original authored equipment meshes cover the Physics, Chemistry and Biology benches. Six XR inspection stations explain apparatus locally. The Science room uses the existing ClassroomSession, room IDs, server and teacher permissions. Science snapshots currently carry membership and permissions without experiment state.
 
 The laboratory generator and runtime source passed the pinned Unity Roslyn API reference compile. Unity Editor 6000.4.10f1 reported no valid Editor entitlement during both batch and interactive attempts. Scene generation, capture, APK output and physical headset validation remain blocked.
+
+## Science Laboratory generated and built
+
+Unity Hub 4.0.3 and the pinned Editor recognized an assigned Unity Personal entitlement under the same Windows account. Generated the separate Science Laboratory scene and equipment assets with Unity 6000.4.10f1, added the scene to the build list, and built the standalone Science development APK. The Anatomy scene and browser source files remained byte-identical to the previous checkpoint.

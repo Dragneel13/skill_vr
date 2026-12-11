@@ -8,6 +8,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/SkillsShare/Classroom/AnatomyClassroom.unity
     guid: 0d70f71a1dcadca4eae29537c61e812f
+  - enabled: 1
+    path: Assets/SkillsShare/ScienceLaboratory/ScienceLaboratory.unity
+    guid: aaa2058d9170dab47ae269625c869df7
   m_configObjects:
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 08b7c5b46e656c04ca2bf6b5deee36b6, type: 2}
     com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 096581c9fb4b63a48bf7f1d98acc7e17, type: 2}

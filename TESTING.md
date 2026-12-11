@@ -83,3 +83,9 @@ Node integration tests passed existing anatomy authority and synchronization, de
 ## Science Laboratory milestone 2 checks
 
 Both project assemblies compiled under the pinned Unity 6000.4.10f1 Roslyn compiler with references from the prior Unity build. This is a C# check outside the Editor. HybridServer tests passed cross-classroom rejection for the Science headset client, permission propagation, and Science reconnect. The AnatomyClassroom.unity Git diff is empty. The Unity batch log reports Editor exit 198 before import, and the interactive launch log reports no valid Editor license. Reports are in the parent workspace under Logs/Science-Laboratory-M2.
+
+## Science Laboratory Editor and APK validation
+
+The Editor imported and compiled the project and reopened both scenes. Validation checked all six inspection stations, two XR hands, the locomotion component, the Science room configuration, missing scripts, mesh/material references, and seven anatomy parts. The isolated Editor Play Mode test exercised all six station selection callbacks through XRI and confirmed the expected descriptions. The live HybridServer test covered Unity teacher creation, desktop-role join, permission updates and room leave. The Editor Search startup exception did not halt the test. These Play Mode checks do not simulate physical tracking.
+
+The separate Science APK built and passed v2 signature verification. Android manifest and package inspection confirmed com.skillsharevr.sciencelab, ARM64, API 32 minimum, API 36 target, Internet permission, and Quest 2/OpenXR metadata. SHA-256: 32797397988DCBB51D5A101431A5685395A8DDE2ABE4EDBA6BE2EA6A1212B0B4. A physical Quest 2 installed and launched the APK alongside the existing Anatomy app and reached OpenXR FOCUSED. See Logs/Science-Laboratory-M2 in the parent workspace for screenshots and evidence.

@@ -283,6 +283,16 @@ namespace SkillShareVR.Editor
                 Object.FindObjectsByType<ScienceStation>().Length!=6 || Object.FindObjectsByType<ClassroomHand>().Length!=2 ||
                 !Object.FindAnyObjectByType<ClassroomPlayer>())
                 throw new InvalidOperationException("Science scene validation failed.");
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var item in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(item.gameObject) != 0)
+                    throw new InvalidOperationException("Missing script on " + item.name);
+                if (item.TryGetComponent<MeshFilter>(out var filter) && !filter.sharedMesh)
+                    throw new InvalidOperationException("Missing mesh on " + item.name);
+                if (item.TryGetComponent<MeshRenderer>(out var renderer) && !renderer.sharedMaterial)
+                    throw new InvalidOperationException("Missing material on " + item.name);
+            }
             EditorSceneManager.OpenScene(AnatomyPath);
             if (!Object.FindAnyObjectByType<AnatomyDisplay>() ||
                 Object.FindObjectsByType<AnatomyPart>(FindObjectsInactive.Include).Length!=7)
@@ -299,17 +309,20 @@ namespace SkillShareVR.Editor
             Directory.CreateDirectory(destination);
             var camera=new GameObject("Capture camera").AddComponent<Camera>();
             camera.fieldOfView=56;
+            camera.stereoTargetEye=StereoTargetEyeMask.None;
             var target=new RenderTexture(1440,900,24);
+            target.Create();
             var request=new UniversalRenderPipeline.SingleCameraRequest{destination=target};
             var view=new Texture2D(1440,900,TextureFormat.RGB24,false);
             foreach(var (file,eye,look) in new[]{
-                ("Laboratory",new Vector3(0,2.25f,.1f),new Vector3(0,1.22f,5.5f)),
-                ("Physics",new Vector3(-3.5f,1.73f,3.57f),new Vector3(-3.5f,1.42f,5.20f)),
-                ("Chemistry",new Vector3(0,1.73f,3.57f),new Vector3(0,1.42f,5.20f)),
-                ("Biology",new Vector3(3.5f,1.73f,3.57f),new Vector3(3.5f,1.42f,5.20f))})
+                ("Laboratory",new Vector3(0,2.40f,-1.80f),new Vector3(0,1.22f,5.5f)),
+                ("Physics",new Vector3(-3.5f,1.75f,3.16f),new Vector3(-3.5f,1.39f,5.20f)),
+                ("Chemistry",new Vector3(0,1.75f,3.16f),new Vector3(0,1.39f,5.20f)),
+                ("Biology",new Vector3(3.5f,1.75f,3.16f),new Vector3(3.5f,1.39f,5.20f))})
             {
                 camera.transform.position=eye;
                 camera.transform.LookAt(look);
+                RenderPipeline.SubmitRenderRequest(camera,request);
                 RenderPipeline.SubmitRenderRequest(camera,request);
                 RenderTexture.active=target;
                 view.ReadPixels(new Rect(0,0,1440,900),0,0);
