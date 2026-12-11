@@ -25,7 +25,8 @@ namespace SkillShareVR.Editor
         {
             if (File.Exists(ScenePath))
             {
-                EditorSceneManager.OpenScene(ScenePath);
+                var existing = EditorSceneManager.OpenScene(ScenePath);
+                if (AddStationFeedback()) EditorSceneManager.SaveScene(existing);
                 RegisterScene();
                 Validate();
                 return;
@@ -130,6 +131,7 @@ namespace SkillShareVR.Editor
             Station(chemistry, "Catalyst", .76f, orange, manager, info, "Catalyst station: inspect the beaker and test-tube rack.");
             Station(biology, "Microscope", -.76f, green, manager, info, "Microscope: identify the eyepiece, objective and slide.");
             Station(biology, "Cells", .76f, green, manager, info, "Cells: compare animal and plant cutaway models.");
+            AddStationFeedback();
 
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("Science scene could not be saved.");
             RegisterScene();
@@ -201,6 +203,33 @@ namespace SkillShareVR.Editor
             text.alignment=TextAlignment.Center;
             text.color=Color.white;
             return text;
+        }
+
+        private static bool AddStationFeedback()
+        {
+            bool changed = false;
+            var backdrop = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/Instrument housing.mat");
+            foreach (var station in Object.FindObjectsByType<ScienceStation>())
+            {
+                var parent = station.transform.parent;
+                var name = station.name + " feedback";
+                if (parent.Find(name)) continue;
+                Vector3 position = station.transform.localPosition + new Vector3(0, -.20f, -.075f);
+                var panel = new GameObject(name).transform;
+                panel.SetParent(parent, false);
+                panel.localPosition = position;
+                var backing = Box(panel, "Background", Vector3.zero, new Vector3(1.08f, .19f, .035f), backdrop);
+                Object.DestroyImmediate(backing.GetComponent<Collider>());
+                string detail = station.Description.Substring(station.Description.IndexOf(':') + 1).Trim();
+                int middle = detail.IndexOf(' ', detail.Length / 2);
+                if (middle >= 0) detail = detail.Substring(0, middle) + "\n" + detail.Substring(middle + 1);
+                var label = Text(panel, detail, new Vector3(0, 0, -.020f), .009f);
+                // Keep the label and backing together until the controller selects this station.
+                station.SetLocalDisplay(label);
+                panel.gameObject.SetActive(false);
+                changed = true;
+            }
+            return changed;
         }
 
         private static GameObject Box(Transform parent,string title,Vector3 position,Vector3 size,Material material)
