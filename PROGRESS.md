@@ -59,3 +59,7 @@ The laboratory generator and runtime source passed the pinned Unity Roslyn API r
 ## Science Laboratory generated and built
 
 Unity Hub 4.0.3 and the pinned Editor recognized an assigned Unity Personal entitlement under the same Windows account. Generated the separate Science Laboratory scene and equipment assets with Unity 6000.4.10f1, added the scene to the build list, and built the standalone Science development APK. The Anatomy scene and browser source files remained byte-identical to the previous checkpoint.
+
+## Science Laboratory milestone 3
+
+Added local interactive pendulum, mirror reflection and glass-slab refraction to the Physics bench. The existing XRI ray selects all controls. PhysicsBench owns the calculations and demonstrations. PhysicsControl maps controller selections to parameter changes. All six inspection stations remain. Anatomy, room transport, browser files, and other science areas were preserved.

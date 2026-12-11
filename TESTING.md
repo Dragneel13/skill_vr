@@ -93,3 +93,9 @@ The separate Science APK built and passed v2 signature verification. Android man
 Physical Science QA verified an online VR student in the same HybridServer room and logged controller selections at all six inspection stations on the revised APK. The revised labels provide feedback beside the selected equipment. The earlier build used a shared display and was hard to read at the station. Physical reconnect remains unverified.
 
 The Quest tester confirmed aim and visible instructions at all six stations and verified both left-stick locomotion and right-stick turning. Milestone 2 environment acceptance is recorded in the parent workspace under Logs/Science-Laboratory-M2/MILESTONE-2-REPORT.md.
+
+## Science Physics milestone 3
+
+Unity 6000.4.10f1 compiled and regenerated the Science scene. It reopened both scenes and checked the Science meshes, materials, scripts and station counts. The Play Mode verification checked the rendered pendulum length and release angle, period, motion, pause, restart and reset. It verified equal 35-degree reflection angles, a 19.4712-degree angle in glass for 30-degree incidence, the beam controls, displayed measurements and optics reset. The signed ARM64 development APK was built separately. Editor captures and test evidence are in Logs/Science-Physics-M3 in the parent workspace.
+
+The physical Quest 2 tester confirmed the pendulum and both optics modes work in the milestone 3 APK. Device logcat independently recorded Physics controller selections. The milestone 2 APK file retained its recorded hash. No shared experiment synchronization was added.

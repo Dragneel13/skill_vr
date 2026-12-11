@@ -45,3 +45,5 @@ The Unity compile and scene-generation prerequisite is complete on the pinned ed
 - Source verified lab equipment, implement both clients and the six experiments, test shared experiment state with a real Quest and a desktop browser, and build a separate APK.
 
 Science Laboratory milestone 2 source and room tests are ready. Restore a usable Unity 6000.4.10f1 Editor entitlement, generate the actual scene and screenshots, and verify the Science room and controller interactions on Quest before requesting milestone 3 approval.
+
+The Science Physics milestone is implemented. Experiment state is local. Milestone 4 awaits explicit approval after the Physics report.

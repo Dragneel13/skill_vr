@@ -26,7 +26,10 @@ namespace SkillShareVR.Editor
             if (File.Exists(ScenePath))
             {
                 var existing = EditorSceneManager.OpenScene(ScenePath);
-                if (AddStationFeedback()) EditorSceneManager.SaveScene(existing);
+                bool updated = AddStationFeedback();
+                if (AddPhysicsExperiments()) updated = true;
+                if (ArrangePhysicsPanels()) updated = true;
+                if (updated) EditorSceneManager.SaveScene(existing);
                 RegisterScene();
                 Validate();
                 return;
@@ -132,6 +135,8 @@ namespace SkillShareVR.Editor
             Station(biology, "Microscope", -.76f, green, manager, info, "Microscope: identify the eyepiece, objective and slide.");
             Station(biology, "Cells", .76f, green, manager, info, "Cells: compare animal and plant cutaway models.");
             AddStationFeedback();
+            AddPhysicsExperiments();
+            ArrangePhysicsPanels();
 
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("Science scene could not be saved.");
             RegisterScene();
@@ -232,6 +237,132 @@ namespace SkillShareVR.Editor
             return changed;
         }
 
+        private static bool AddPhysicsExperiments()
+        {
+            if (Object.FindAnyObjectByType<PhysicsBench>()) return false;
+            var physics = GameObject.Find("Science Laboratory/Physics Laboratory").transform;
+            var manager = Object.FindAnyObjectByType<XRInteractionManager>();
+            var bench = physics.gameObject.AddComponent<PhysicsBench>();
+            var dark = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/Instrument housing.mat");
+            var keys = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/Physics accent.mat");
+            var glass = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/Glass.mat");
+            var slab = Box(physics, "Plane-parallel glass slab", new Vector3(.98f, 1.41f, .04f),
+                new Vector3(.28f, .19f, .52f), glass);
+            Object.DestroyImmediate(slab.GetComponent<Collider>());
+            physics.Find("Suspension").gameObject.SetActive(false);
+            var lines = new[]
+            {
+                PhysicsLine(physics, "Pendulum suspension", "Suspension silver", Color.white, .009f),
+                PhysicsLine(physics, "Incident ray", "Incident amber", new Color(1f, .63f, .04f), .018f),
+                PhysicsLine(physics, "Reflected ray", "Reflected magenta", new Color(1f, .15f, .41f), .018f),
+                PhysicsLine(physics, "Refracted ray", "Refracted green", new Color(.16f, 1f, .52f), .016f),
+                PhysicsLine(physics, "Emergent ray", "Emergent cyan", new Color(.11f, .84f, 1f), .018f)
+            };
+            var pendulum = PhysicsPanel(physics, "Simple Pendulum", -.80f, dark);
+            var optics = PhysicsPanel(physics, "Reflection / Refraction", .80f, dark);
+            var pendulumReadout = Text(pendulum, "", new Vector3(0, .24f, -.025f), .010f);
+            pendulumReadout.gameObject.name = "Pendulum measurements";
+            var opticsReadout = Text(optics, "", new Vector3(0, .24f, -.025f), .010f);
+            opticsReadout.gameObject.name = "Optics measurements";
+            bench.Configure(physics.Find("Machined pendulum bob"), physics.Find("Front-surface mirror"),
+                physics.Find("Light source enclosure"), physics.Find("Light source aperture"), physics.Find("Convex lens"),
+                slab.transform, lines, pendulumReadout, opticsReadout);
+
+            PhysicsKey(pendulum, bench, manager, keys, 0, 0, "Length -", PhysicsControl.Operation.LengthLess);
+            PhysicsKey(pendulum, bench, manager, keys, 1, 0, "Length +", PhysicsControl.Operation.LengthMore);
+            PhysicsKey(pendulum, bench, manager, keys, 2, 0, "Start / stop", PhysicsControl.Operation.RunStop);
+            PhysicsKey(pendulum, bench, manager, keys, 0, 1, "Release -", PhysicsControl.Operation.ReleaseLess);
+            PhysicsKey(pendulum, bench, manager, keys, 1, 1, "Release +", PhysicsControl.Operation.ReleaseMore);
+            PhysicsKey(pendulum, bench, manager, keys, 2, 1, "Restart", PhysicsControl.Operation.Restart);
+            PhysicsKey(pendulum, bench, manager, keys, 1, 2, "Reset", PhysicsControl.Operation.PendulumReset);
+            PhysicsKey(optics, bench, manager, keys, 0, 0, "Beam angle -", PhysicsControl.Operation.BeamLeft);
+            PhysicsKey(optics, bench, manager, keys, 1, 0, "Beam angle +", PhysicsControl.Operation.BeamRight);
+            PhysicsKey(optics, bench, manager, keys, 2, 0, "Beam on / off", PhysicsControl.Operation.Beam);
+            PhysicsKey(optics, bench, manager, keys, 0, 1, "Mirror -", PhysicsControl.Operation.MirrorLeft);
+            PhysicsKey(optics, bench, manager, keys, 1, 1, "Mirror +", PhysicsControl.Operation.MirrorRight);
+            PhysicsKey(optics, bench, manager, keys, 2, 1, "Switch mode", PhysicsControl.Operation.Mode);
+            PhysicsKey(optics, bench, manager, keys, 1, 2, "Reset", PhysicsControl.Operation.OpticsReset);
+            bench.RenderBench();
+            return true;
+        }
+
+        private static Transform PhysicsPanel(Transform parent, string label, float x, Material backing)
+        {
+            var panel = new GameObject(label + " controls").transform;
+            panel.SetParent(parent, false);
+            panel.localPosition = new Vector3(x, .46f, -.86f);
+            var background = Box(panel, "Display housing", new Vector3(0,.05f,.02f),
+                new Vector3(1.48f,.70f,.055f), backing);
+            Object.DestroyImmediate(background.GetComponent<Collider>());
+            Text(panel, label, new Vector3(0, .34f, -.025f), .018f);
+            return panel;
+        }
+
+        private static bool ArrangePhysicsPanels()
+        {
+            var physics = Object.FindAnyObjectByType<PhysicsBench>().transform;
+            var pendulum = physics.Find("Simple Pendulum controls");
+            if (Mathf.Approximately(pendulum.Find("Simple Pendulum").GetComponent<TextMesh>().characterSize, .013f))
+                return false;
+
+            foreach (var (panelName, title, readout, inspector) in new[]
+            {
+                ("Simple Pendulum controls", "Simple Pendulum", "Pendulum measurements", "Pendulum"),
+                ("Reflection / Refraction controls", "Reflection / Refraction", "Optics measurements", "Optics")
+            })
+            {
+                // A literal slash in a GameObject name is not a hierarchy separator here.
+                Transform panel = null;
+                foreach (Transform child in physics)
+                    if (child.name == panelName) { panel = child; break; }
+                foreach (Transform child in panel)
+                {
+                    if (child.name == title) child.GetComponent<TextMesh>().characterSize = .013f;
+                    if (child.name == readout)
+                    {
+                        child.localPosition = new Vector3(0, .205f, -.025f);
+                        child.GetComponent<TextMesh>().characterSize = .009f;
+                    }
+                }
+                var feedback = physics.Find(inspector + " inspection station feedback");
+                var p = feedback.localPosition;
+                feedback.localPosition = new Vector3(p.x, 1.08f, -.65f);
+            }
+            foreach (Transform child in physics)
+                if (child.name == "Optics mount" && Mathf.Abs(child.localPosition.x - .53f) < .01f)
+                    child.localPosition = new Vector3(.53f, child.localPosition.y, .40f);
+            return true;
+        }
+
+        private static void PhysicsKey(Transform parent, PhysicsBench bench, XRInteractionManager manager,
+            Material material, int column, int row, string caption, PhysicsControl.Operation action)
+        {
+            Vector3 position = new((column - 1) * .46f, .045f - row * .115f, -.045f);
+            var key = Box(parent, action.ToString(), position, new Vector3(.43f,.095f,.045f), material);
+            key.AddComponent<XRSimpleInteractable>().interactionManager = manager;
+            key.AddComponent<PhysicsControl>().Configure(bench, action);
+            Text(parent, caption, position + Vector3.back * .028f, .012f).color = new Color(.04f,.09f,.12f);
+        }
+
+        private static LineRenderer PhysicsLine(Transform parent, string label, string materialName, Color color, float width)
+        {
+            string path = Folder + "/" + materialName + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!material)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = color };
+                AssetDatabase.CreateAsset(material, path);
+            }
+            var line = new GameObject(label).AddComponent<LineRenderer>();
+            line.transform.SetParent(parent, false);
+            line.useWorldSpace = false;
+            line.positionCount = 2;
+            line.widthMultiplier = width;
+            line.sharedMaterial = material;
+            line.numCapVertices = 4;
+            return line;
+        }
+
         private static GameObject Box(Transform parent,string title,Vector3 position,Vector3 size,Material material)
         {
             var item=GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -310,7 +441,8 @@ namespace SkillShareVR.Editor
             var room=Object.FindAnyObjectByType<ClassroomSession>();
             if (!scene.isLoaded || !room || !room.IsScienceLaboratory ||
                 Object.FindObjectsByType<ScienceStation>().Length!=6 || Object.FindObjectsByType<ClassroomHand>().Length!=2 ||
-                !Object.FindAnyObjectByType<ClassroomPlayer>())
+                !Object.FindAnyObjectByType<ClassroomPlayer>() || !Object.FindAnyObjectByType<PhysicsBench>() ||
+                Object.FindObjectsByType<PhysicsControl>().Length != 14)
                 throw new InvalidOperationException("Science scene validation failed.");
             foreach (var root in scene.GetRootGameObjects())
             foreach (var item in root.GetComponentsInChildren<Transform>(true))

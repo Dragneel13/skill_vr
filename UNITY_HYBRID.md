@@ -36,3 +36,13 @@ The six station buttons reveal equipment instructions. They do not run simulatio
 The saved scene is at Assets/SkillsShare/ScienceLaboratory/ScienceLaboratory.unity. The standalone Science development package is com.skillsharevr.sciencelab and opens Science first. The room console switches between Science and Anatomy from the lobby. Existing Anatomy installations can coexist with the Science package.
 
 For local USB testing, start this checkout's HybridServer on port 8080 and use adb reverse tcp:8080 tcp:8080. If the test server is on 8081, use adb reverse tcp:8080 tcp:8081 and open http://127.0.0.1:8081 in the desktop browser. The headset release has no native voice and stations inspect equipment locally.
+
+## Science Laboratory milestone 3 physics bench
+
+In the Science scene, approach the Physics bench and aim a controller ray at the cyan controls. Press the trigger. The original Pendulum and Optics inspection plaques remain above the experiment panels.
+
+- **Pendulum:** Length changes by 0.05 m from 0.30 to 0.75 m. Release changes by 5 degrees from 5 to 25 degrees. Either adjustment stops motion and returns the bob to the release position. Start / stop runs or pauses the current motion. Restart runs from the release position. Reset restores 0.50 m and 15 degrees, stopped.
+- **Optics:** Beam angle changes by 5 degrees from -45 to +45 degrees. In Reflection mode the mirror also turns in 5 degree steps from -20 to +20 degrees. Beam on / off toggles the visual rays, and Switch mode exchanges the mirror and glass slab. Reset restores Reflection, a 25 degree beam, a zero degree mirror, and the beam on.
+- **Ray colors:** amber is incident, magenta is reflected, green is inside the slab, and cyan is emerging into air.
+
+The pendulum uses the small-angle model T = 2π√(L/g), with g = 9.81 m/s² and frequency 1/T. The visible release angle sets amplitude. This ideal model omits drag and the slight increase in period at larger swings. Reflection measures both angles from the mirror normal. Refraction applies n₁ sin(i) = n₂ sin(r) with air at 1.00 and glass at 1.50. The slab has parallel surfaces, so its emerging ray is parallel to the incident ray with a lateral displacement. The beams are an ideal geometric model without dispersion or intensity calculations.
