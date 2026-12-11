@@ -107,3 +107,7 @@ Unity 6000.4.10f1 Play Mode passed strong acid pH 1.000, neutral equivalence pH 
 The initial Milestone 4 APK passed the Android build, v2 signature verification and physical Quest 2 launch to OpenXR FOCUSED. It is named SkillShareVR-Chemistry-Biology-Milestone4-development.apk under the parent workspace Logs/Science-Life-M4. SHA-256 is 139FDF06E9B0775834AE99E113FD1D8E0C8AAB369B18C1AE0642588439E87DDC. The previous Physics APK retained its recorded hash. Shared Unity-generated settings were preserved outside this checkpoint.
 
 The final revision moved Chemistry and Biology inspection labels above the experiment readouts and added a 0.5–4.0 mL/s titration slider. Unity Play Mode verified the controller-ray path set the actual dose rate to 4.000 mL/s. The separate final APK and evidence are under Logs/Science-Life-M4/Final. Its SHA-256 is C5E19676A8C048CBD12BF1BF0AB28164DBBE484726476B926489393F86081350. The user confirmed the experiments responded during the first physical Quest 2 run. Chemistry callback events are independently logged from that run.
+
+### Quest readability follow-up
+
+The titration burette now starts and resets docked so Flow and 0.10 mL respond immediately. The rate label sits below its slider thumb. Both benches use centered readouts and the microscope field sits in front of the equipment. The corrected APK built and passed v2 verification. Play Mode passed all four experiments and measured a 0.100 mL dose immediately after Reset. Evidence is in the parent workspace under Logs/Science-Life-M4/Readability.

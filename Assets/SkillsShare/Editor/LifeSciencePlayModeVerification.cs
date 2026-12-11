@@ -64,6 +64,10 @@ namespace SkillShareVR.Editor
                 T("Acid"); T("Base");
                 Close(chemistry.EquivalenceMl,15,.001f,"Different concentrations change equivalence volume");
                 T("TitrationReset");
+                Check(chemistry.Docked, "Reset starts with the burette docked");
+                T("Drop");
+                Close(chemistry.Delivered,.10f,.001f,"Fine dose works immediately after reset");
+                T("TitrationReset");
                 T("Dock"); await Task.Delay(60);
                 Check(!chemistry.Docked,"Burette can be picked up");
                 T("Dock"); Check(chemistry.Docked,"Burette returns to the stand");

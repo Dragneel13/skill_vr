@@ -18,7 +18,8 @@ namespace SkillShareVR
         private Vector3 liquidScale;
         private Transform hand;
         private int acid, alkali, pair, aMl, bMl;
-        private bool docked, flow, indicator, mixed;
+        private bool docked = true;
+        private bool flow, indicator, mixed;
 
         public float Delivered { get; private set; }
         public float EquivalenceMl => SampleMl * AcidMolarity / BaseMolarity;
@@ -99,7 +100,8 @@ namespace SkillShareVR
                 case Operation.Flow: if (docked && Delivered < CapacityMl) flow = !flow; break;
                 case Operation.Drop: if (docked) Dispense(.10f); break;
                 case Operation.TitrationReset:
-                    flow = indicator = docked = false;
+                    flow = indicator = false;
+                    docked = true;
                     hand = null;
                     burette.SetLocalPositionAndRotation(burettePosition, buretteRotation);
                     acid = alkali = 0;
@@ -134,7 +136,7 @@ namespace SkillShareVR
             titration.text = $"{(acid == 0 ? "HCl" : "HNO3")} {AcidMolarity:F2} M / {(alkali == 0 ? "NaOH" : "KOH")} {BaseMolarity:F2} M\n" +
                 $"pH {ph:F2}   Added {Delivered:F2} mL / Eq {EquivalenceMl:F2} mL\n" +
                 (Endpoint ? "Pink endpoint; compare with equivalence." : "H+ + OH- -> H2O | equivalence: CaVa = CbVb") + "\n" +
-                $"{(docked ? "Docked" : hand ? "Held; press Dock again" : "Press Pick / dock twice with ray")}   Indicator {(indicator ? "on" : "off")}";
+                $"{(docked ? (flow ? "Pouring" : "Docked - press Flow") : "Held - press Pick / dock")}   Indicator {(indicator ? "on" : "off")}";
             reactionLiquid.gameObject.SetActive(aMl + bMl > 0);
             reactionLiquid.localScale = new Vector3(1, Mathf.Max(.1f, (aMl + bMl) / 30f), 1);
             precipitate.SetActive(ProductMmol > 0);

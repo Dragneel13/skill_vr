@@ -22,10 +22,11 @@ namespace SkillShareVR.Editor
             if (existingBench)
             {
                 var panel = chemistry.Find("Acid-base titration controls");
-                if (panel.Find("Flow rate slider")) return false;
+                if (panel.Find("Flow rate slider")) return ImproveReadability(chemistry, biology);
                 PlaceInspectionLabels(chemistry, "Titration", "Catalyst");
                 PlaceInspectionLabels(biology, "Microscope", "Cells");
                 AddRateSlider(panel, existingBench, manager, orange);
+                ImproveReadability(chemistry, biology);
                 return true;
             }
             PlaceInspectionLabels(chemistry, "Titration", "Catalyst");
@@ -90,6 +91,33 @@ namespace SkillShareVR.Editor
             BiologyKeys(cellPanel,learning,manager,green,
                 (B.CellType,"Plant / animal"),(B.Structure,"Next part"),(B.Isolate,"Isolate"),(B.RotateLeft,"Rotate left"),
                 (B.RotateRight,"Rotate right"),(B.CellReset,"Reset"));
+            ImproveReadability(chemistry, biology);
+            return true;
+        }
+
+        private static bool ImproveReadability(Transform chemistry, Transform biology)
+        {
+            var screen = biology.Find("Simulated microscope view");
+            var screenPosition = new Vector3(-.79f, 1.88f, -.72f);
+            if (screen.localPosition == screenPosition) return false;
+            screen.localPosition = screenPosition;
+            screen.localScale = new Vector3(.88f, .58f, 1);
+            foreach (var bench in new[] { chemistry, biology })
+            {
+                foreach (Transform panel in bench)
+                {
+                    if (!panel.name.EndsWith(" controls", StringComparison.Ordinal)) continue;
+                    string title = panel.name.Substring(0, panel.name.Length - " controls".Length);
+                    var readout = panel.Find(title + " readout").GetComponent<TextMesh>();
+                    readout.alignment = TextAlignment.Center;
+                    readout.characterSize = .009f;
+                    readout.transform.localPosition = new Vector3(0, .255f, -.075f);
+                    panel.Find(title).localPosition += Vector3.back * .05f;
+                }
+            }
+            var rate = chemistry.Find("Acid-base titration controls/Rate").GetComponent<TextMesh>();
+            rate.transform.localPosition = new Vector3(.235f, -.167f, -.085f);
+            rate.color = Color.white;
             return true;
         }
 
