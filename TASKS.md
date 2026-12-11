@@ -47,3 +47,13 @@ The Unity compile and scene-generation prerequisite is complete on the pinned ed
 Science Laboratory milestone 2 source and room tests are ready. Restore a usable Unity 6000.4.10f1 Editor entitlement, generate the actual scene and screenshots, and verify the Science room and controller interactions on Quest before requesting milestone 3 approval.
 
 The Science Physics milestone is implemented. Experiment state is local. Milestone 4 awaits explicit approval after the Physics report.
+
+## Science Chemistry and Biology milestone 4
+
+- [x] Implement local titration, precipitation, microscope and cell experiments in ScienceLaboratory.
+- [x] Verify simulation calculations and controller selection callbacks in Unity Play Mode.
+- [x] Capture Editor screenshots and run the Physics regression.
+- [ ] Obtain explicit approval before starting Milestone 5 or 6.
+
+- [x] Build, verify, install and launch the separate Milestone 4 APK.
+- [x] Add the ray-controlled titration flow-rate slider and verify its dosing rate in Play Mode.

@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 
 namespace SkillShareVR.Editor
 {
-    public static class ScienceLaboratoryProject
+    public static partial class ScienceLaboratoryProject
     {
         private const string Folder = "Assets/SkillsShare/ScienceLaboratory";
         private const string ScenePath = Folder + "/ScienceLaboratory.unity";
@@ -29,6 +29,7 @@ namespace SkillShareVR.Editor
                 bool updated = AddStationFeedback();
                 if (AddPhysicsExperiments()) updated = true;
                 if (ArrangePhysicsPanels()) updated = true;
+                if (AddChemistryAndBiology()) updated = true;
                 if (updated) EditorSceneManager.SaveScene(existing);
                 RegisterScene();
                 Validate();
@@ -137,6 +138,7 @@ namespace SkillShareVR.Editor
             AddStationFeedback();
             AddPhysicsExperiments();
             ArrangePhysicsPanels();
+            AddChemistryAndBiology();
 
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("Science scene could not be saved.");
             RegisterScene();
@@ -442,7 +444,8 @@ namespace SkillShareVR.Editor
             if (!scene.isLoaded || !room || !room.IsScienceLaboratory ||
                 Object.FindObjectsByType<ScienceStation>().Length!=6 || Object.FindObjectsByType<ClassroomHand>().Length!=2 ||
                 !Object.FindAnyObjectByType<ClassroomPlayer>() || !Object.FindAnyObjectByType<PhysicsBench>() ||
-                Object.FindObjectsByType<PhysicsControl>().Length != 14)
+                Object.FindObjectsByType<PhysicsControl>().Length != 14 ||
+                !Object.FindAnyObjectByType<ChemistryBench>() || !Object.FindAnyObjectByType<BiologyBench>())
                 throw new InvalidOperationException("Science scene validation failed.");
             foreach (var root in scene.GetRootGameObjects())
             foreach (var item in root.GetComponentsInChildren<Transform>(true))

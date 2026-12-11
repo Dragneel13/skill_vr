@@ -63,3 +63,7 @@ Unity Hub 4.0.3 and the pinned Editor recognized an assigned Unity Personal enti
 ## Science Laboratory milestone 3
 
 Added local interactive pendulum, mirror reflection and glass-slab refraction to the Physics bench. The existing XRI ray selects all controls. PhysicsBench owns the calculations and demonstrations. PhysicsControl maps controller selections to parameter changes. All six inspection stations remain. Anatomy, room transport, browser files, and other science areas were preserved.
+
+## Science Chemistry and Biology milestone 4
+
+Implemented four local XR experiments using original project-authored meshes and illustrative slide textures. The titration computes pH and equivalence from concentration and delivered volume. The precipitation panel computes calcium carbonate yield from limiting reagent amounts. The Biology bench supports slide mounting, microscope controls and selective inspection of two schematic 3D cell models. See UNITY_HYBRID.md for equations and operation.
