@@ -1,0 +1,28 @@
+{
+  "name": "skillweave-platform",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Unified Peer-to-Peer Skill Exchange & Learning Ecosystem (React + Node.js + PostgreSQL)",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "node --watch server/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js",
+    "test": "node --test server/tests/api.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "http-proxy-middleware": "^3.0.11",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.3",
+    "pg-mem": "^3.0.5"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
