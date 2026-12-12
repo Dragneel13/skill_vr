@@ -17,9 +17,9 @@ export function ScienceLabVR() {
   }, [attempt]);
 
   return (
-    <section className="skillshare-vr" aria-label="SkillShare VR classrooms">
+    <section className="skillshare-vr" aria-label="Shillweave VR classrooms">
       <div className="skillshare-vr-heading">
-        <h2>SkillShare VR</h2>
+        <h2>Shillweave VR</h2>
         {state === 'ready' && <a href={dashboardUrl} target="_blank" rel="noreferrer">Open dashboard in a new tab ↗</a>}
       </div>
       {state === 'loading' && <p role="status">Connecting to the VR classroom service…</p>}
@@ -35,7 +35,7 @@ export function ScienceLabVR() {
       {state === 'ready' && (
         <iframe
           className="skillshare-vr-frame"
-          title="SkillShare VR classroom dashboard"
+          title="Shillweave VR classroom dashboard"
           src={dashboardUrl}
           allow="microphone; fullscreen"
         />

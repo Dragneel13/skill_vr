@@ -47,9 +47,9 @@ A full-stack **React + Node.js + PostgreSQL** platform where every individual ca
 - `elena@skillweave.dev` / `password123` (Organization Admin — OpenCraft Academy)
 - `liam@skillweave.dev` / `password123` (Community Trust Moderator)
 
-## VR Classrooms
+## Shillweave VR
 
-The **VR Classrooms** tab embeds the live Anatomy and Science dashboard from
+The **Shillweave VR** tab embeds the live Anatomy and Science dashboard from
 [SkillShare VR](https://github.com/Dragneel13/skill_vr). It uses SkillShare VR's
 room IDs, roles and reconnect workflow. Science experiments run in the Quest
 app. Browser participants can use the room controls and roster.

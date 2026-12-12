@@ -109,7 +109,7 @@ export default function App() {
   const tabs = [
     { id: 'matches', label: 'Peer Matching', icon: Users },
     { id: 'marketplace', label: 'Marketplace', icon: BookOpen },
-    { id: 'vr-lab', label: 'VR Classrooms', icon: Glasses },
+    { id: 'vr-lab', label: 'Shillweave VR', icon: Glasses },
     { id: 'messages', label: 'Messages', icon: MessageSquare, badge: unreadCount },
     { id: 'exchanges', label: 'Exchanges & Sessions', icon: ArrowLeftRight },
     { id: 'competency', label: 'Peer Reviews', icon: Award },
@@ -177,7 +177,7 @@ export default function App() {
                 Everyone teaches. Everyone learns. Grow together.
               </h1>
               <p style={{ margin: 0, opacity: 0.9, fontSize: '0.96rem' }}>
-                Swap skills directly, earn community credits by mentoring, learn through video lectures &amp; VR classrooms, execute structured live sessions, and share constructive peer reviews.
+                Swap skills directly, earn community credits by mentoring, learn through video lectures &amp; Shillweave VR, execute structured live sessions, and share constructive peer reviews.
               </p>
             </div>
             {!user && (
