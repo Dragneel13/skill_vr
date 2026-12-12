@@ -1,4 +1,6 @@
 import express from 'express';
+import { createServer } from 'node:http';
+import { addVrDashboard } from './vr-dashboard.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
@@ -48,7 +50,9 @@ if (isDirectRun) {
   seedDatabase()
     .then(() => {
       const app = createApp();
-      app.listen(PORT, () => {
+      const server = createServer(app);
+      addVrDashboard(app, server);
+      server.listen(PORT, () => {
         console.log(`SkillWeave API running on http://localhost:${PORT}`);
       });
     })

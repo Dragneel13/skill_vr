@@ -323,3 +323,27 @@ button, input, select, textarea {
   padding: 24px;
   box-shadow: var(--shadow-md);
 }
+
+.skillshare-vr {
+  margin-block: 16px 24px;
+}
+.skillshare-vr-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.skillshare-vr-heading h2 {
+  margin: 0;
+}
+.skillshare-vr-frame {
+  display: block;
+  width: 100%;
+  min-height: 680px;
+  height: 80vh;
+  border: 1px solid #35465e;
+  border-radius: 14px;
+  background: #0b1220;
+}
